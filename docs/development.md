@@ -37,3 +37,16 @@ pnpm contrast all all --repair
 Checks three declared opaque text/background pairs per theme with WCAG 2.2 relative luminance and APCA-W3 signed Lc. FinTech and HealthTech use 7:1 and |Lc| 75; DevTools uses a custom 5.5:1 and |Lc| 60; e-commerce uses 4.5:1 and |Lc| 60. APCA cutoffs are provisional project policy, not WCAG conformance or a font-size-aware APCA certification. See https://www.w3.org/TR/WCAG22/ and https://apcaw3.myndex.com/.
 
 The sRGB analysis reduces OKLCH chroma for out-of-gamut colors. Repair normalizes color tokens to that gamut and searches foreground lightness in bounded 0.01 increments in both directions, preserving hue and as much chroma as possible. It rechecks all associated backgrounds, does not modify source JSON, and exits nonzero if a pair remains unresolved. The report contains a candidate repaired theme, not compiled CSS. Translucent colors, gradients, actual font sizes/weights, browser rendering, and integration with the compiler gate remain follow-up work.
+
+## TSX guardrail
+
+```sh
+npm run guard -- examples/guardrail-button.tsx
+npm run guard -- examples/guardrail-button.tsx --repair
+```
+
+The first command intentionally fails for the example; the second prints a repaired candidate and re-audits it. The CLI never overwrites the input. Both exit nonzero when unresolved issues remain.
+
+This is a strict starter policy for generated TSX, not a general Tailwind linter or a security sandbox. Static class strings are checked against the current semantic utility allowlist and a small structural utility allowlist. Dynamic class expressions, spread attributes, inline styles, direct stylesheets, arbitrary values, unsupported modifiers and unknown classes are rejected. Responsive and state variants are deliberately deferred.
+
+Repair is conservative and rule-based rather than nearest-color matching: literal spacing and radii are mapped to their semantic role, a hardcoded button background is mapped to the primary action role, and black/white or hex foregrounds are mapped only when the action background is explicit. Ambiguous colors and unresolved violations remain blocked. Review the candidate before use. This does not prove component accessibility or prevent arbitrary JavaScript behavior. AST checks and contrast audits are still standalone; compiler/preview enforcement and axe-core remain follow-up work.
