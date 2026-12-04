@@ -69,7 +69,7 @@ Open an issue or a pull request. First contributions are welcome.
 Licensed under the [MIT License](LICENSE).
 
 <p align="center">
-  <img width="100%" alt="DESIGNOSAURUS terminal card: the stegosaurus drawn in characters, with the product readout beside it" src="designosaurus-terminal.svg" />
+  <img width="100%" alt="DESIGNOSAURUS terminal card: the logo beside the product readout" src="designosaurus-terminal.png" />
 </p>
 
 ## Authors
