@@ -7,17 +7,20 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --import tsx --test test/tokens.test.mjs test/themes.test.mjs test/compiler.test.ts test/contrast.test.mjs test/guardrails.test.mjs",
+    "test": "node --import tsx --test test/tokens.test.mjs test/themes.test.mjs test/compiler.test.ts test/contrast.test.mjs test/guardrails.test.mjs test/accessibility.test.mjs",
     "theme": "node src/tokens/cli.mjs",
     "build:tokens": "tsx scripts/build-tokens.ts",
     "typecheck": "tsc --noEmit",
     "contrast": "node src/contrast/cli.mjs",
-    "guard": "node src/guardrails/cli.mjs"
+    "guard": "node src/guardrails/cli.mjs",
+    "a11y": "node src/accessibility/cli.mjs"
   },
   "dependencies": {
     "style-dictionary": "^4.4.0",
     "apca-w3": "^0.1.9",
-    "ts-morph": "^25.0.1"
+    "ts-morph": "^25.0.1",
+    "axe-core": "^4.10.3",
+    "jsdom": "^26.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

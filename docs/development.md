@@ -50,3 +50,17 @@ The first command intentionally fails for the example; the second prints a repai
 This is a strict starter policy for generated TSX, not a general Tailwind linter or a security sandbox. Static class strings are checked against the current semantic utility allowlist and a small structural utility allowlist. Dynamic class expressions, spread attributes, inline styles, direct stylesheets, arbitrary values, unsupported modifiers and unknown classes are rejected. Responsive and state variants are deliberately deferred.
 
 Repair is conservative and rule-based rather than nearest-color matching: literal spacing and radii are mapped to their semantic role, a hardcoded button background is mapped to the primary action role, and black/white or hex foregrounds are mapped only when the action background is explicit. Ambiguous colors and unresolved violations remain blocked. Review the candidate before use. This does not prove component accessibility or prevent arbitrary JavaScript behavior. AST checks and contrast audits are still standalone; compiler/preview enforcement and axe-core remain follow-up work.
+
+## Static DOM accessibility audit
+
+```sh
+npm install --include=dev
+npm run a11y -- examples/accessibility-invalid.html
+npm run a11y -- examples/accessibility-valid.html
+```
+
+The first fixture intentionally contains accessibility violations. The second is a corrected example. The CLI returns structured JSON with rule IDs, impact, selectors, affected HTML, suggested remediation, incomplete checks and manual review requirements. Exit 0 means the selected static rules passed; exit 1 means violations or review items remain; exit 2 means an input or execution error.
+
+The auditor uses axe-core in jsdom, with input scripts and subresource loading disabled, and only a selected set of structural rules. It does not run generated React/TSX or external CSS. jsdom has no real visual layout; rendered contrast, keyboard interaction, focus behavior and screen reader testing require browser and manual checks. See https://github.com/dequelabs/axe-core#supported-browsers and https://github.com/jsdom/jsdom.
+
+The engine suggests fixes rather than inventing labels, alt text or semantic heading structure. Incomplete or missing rule results are not treated as passes. A passing static audit is not an accessibility certification. The tool is for local fixtures, not a hardened security sandbox or public untrusted-input service. Unified pre-preview enforcement remains follow-up work.
