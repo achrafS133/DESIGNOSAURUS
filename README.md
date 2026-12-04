@@ -1,12 +1,26 @@
-<p align="center">
-  <img src="logo_project.png" alt="DESIGNOSAURUS logo: a stegosaurus whose plates are design and code icons" width="280" />
-</p>
+<div align="center">
+  <img width="1500" height="276" alt="DESIGNOSAURUS" src="banner.png" />
 
-<h1 align="center">DESIGNOSAURUS</h1>
+  <h3 align="center">Design and frontend lessons for beginners</h3>
 
-<p align="center">
-  Open-source lessons that help people new to design or frontend build interfaces that look intentional and ship as real code.
-</p>
+  <br/>
+
+  <div align="center">
+    <a href="#about">About</a> |
+    <a href="#what-we-are-building">What we are building</a> |
+    <a href="#contributing">Contributing</a>
+  </div>
+</div>
+
+<br/>
+
+<div align="center">
+
+[![GitHub issues](https://img.shields.io/github/issues/achrafS133/DESIGNOSAURUS)](https://github.com/achrafS133/DESIGNOSAURUS/issues)
+[![GitHub pull requests](https://img.shields.io/github/issues-pr/achrafS133/DESIGNOSAURUS)](https://github.com/achrafS133/DESIGNOSAURUS/pulls)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+</div>
 
 ## About
 
@@ -50,7 +64,6 @@ DESIGNOSAURUS is at the vision stage. This repository holds the logo and this RE
 1. First lessons on layout, type, color, and spacing
 2. A starter example page you can open in a browser
 3. A contribution guide written for first-time contributors
-4. An MIT license file added with the first public lessons
 
 ## Contributing
 
@@ -62,11 +75,11 @@ You can help with little design or frontend experience.
 - Improve a checklist
 - Flag a step that assumes knowledge the reader may not have
 
-When this repository is public, open an issue to propose a lesson or a pull request to improve the writing. First contributions are welcome.
+Open an issue to propose a lesson, or a pull request to improve the writing. First contributions are welcome.
 
 ## License
 
-DESIGNOSAURUS is intended for release under the [MIT License](https://opensource.org/license/mit). The `LICENSE` file will be added with the first public release of the lessons.
+Licensed under the [MIT License](LICENSE).
 
 ## Brand
 
