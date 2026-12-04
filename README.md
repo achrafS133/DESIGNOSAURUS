@@ -1,14 +1,14 @@
 <div align="center">
   <img width="1500" height="276" alt="DESIGNOSAURUS" src="banner.png" />
 
-  <h3 align="center">Design and frontend lessons for beginners</h3>
+  <h3 align="center">A design engine that checks the interface before a beginner sees it</h3>
 
   <br/>
 
   <div align="center">
     <a href="#about">About</a> |
-    <a href="#what-we-are-building">What we are building</a> |
-    <a href="#contributing">Contributing</a>
+    <a href="docs/architecture.md">Architecture</a> |
+    <a href="docs/roadmap.md">Roadmap</a>
   </div>
 </div>
 
@@ -24,58 +24,45 @@
 
 ## About
 
-DESIGNOSAURUS teaches design and frontend together, in plain language. Each lesson pairs a visual decision with the HTML and CSS that carry it out, so you can see why a screen looks the way it does and how to build it.
+DESIGNOSAURUS is the Dynamic Design Engine. A person who is new to design or frontend describes a screen. The language model writes the structure only. A deterministic engine then applies design tokens, contrast, and accessibility before the screen is shown.
 
-The project is for people who want interfaces that feel finished, and who need a path that starts from where they are.
+The full specification is in [docs](docs/README.md).
+
+| | |
+| --- | --- |
+| 4 layers | Context, component generation, rule injection, and live preview stay separate. |
+| 3 token tiers | Primitive, then semantic, then industry. |
+| Under 4.0 seconds | From the written request to a fully checked interface. |
 
 ## Who this is for
 
-- You are learning design, frontend, or both, and you want examples you can finish.
-- You are changing careers and need a clear place to practice layout, type, color, and spacing.
-- You already write code, and you want the design judgment that turns a working page into a considered one.
+- Beginners and vibe coders who want a screen that already follows design and accessibility rules.
+- Developers who can write code and do not want a model to invent colors, type, or spacing.
+- Anyone evaluating the product as something that can be invested in, because every exported screen is checked before it ships.
 
-## Why it exists
+## Specification
 
-A page can run correctly and still look unfinished. Beginners usually meet syntax in one place and visual design in another, then have to connect them alone. DESIGNOSAURUS keeps the reason for a choice and the code that implements it in the same example.
-
-## What we are building
-
-- Short lessons you can finish in one sitting
-- Before-and-after examples of the same screen, improved one decision at a time
-- Checklists for spacing, type, color, and accessibility
-- Small patterns you can copy into a project of your own
-
-Every piece will explain the design choice and the frontend that implements it.
-
-## Principles
-
-- **Start simple.** One idea per example.
-- **Show the reason.** A rule you understand is a rule you can reuse.
-- **Keep it finishable.** Examples stay small enough to complete.
-- **Include accessibility from the start.** Contrast, focus, labels, and structure belong in the first version.
-- **Welcome first contributions.** Reviews stay specific, patient, and useful to people who are still learning.
+- [Overview](docs/overview.md) covers why direct UI generation fails.
+- [Architecture](docs/architecture.md) covers the four gates and the auto-repair loop.
+- [Design tokens](docs/design-tokens.md) covers the three tiers and the FinTech, HealthTech, DevTools, and e-commerce packs.
+- [Guardrails](docs/guardrails.md) covers APCA, the AST check, axe-core, and clean-room UI.
+- [Tech stack](docs/tech-stack.md) covers the tools and the 3.8 second budget.
+- [Roadmap](docs/roadmap.md) covers the 12 weeks from the token core to the first 10 paying subscribers.
+- [References](docs/references.md) lists the specifications and libraries.
 
 ## Status
 
-DESIGNOSAURUS is at the vision stage. This repository holds the logo and this README. Lessons and examples are the next work.
-
-## Roadmap
-
-1. First lessons on layout, type, color, and spacing
-2. A starter example page you can open in a browser
-3. A contribution guide written for first-time contributors
+The specification is written. The token engine and the guardrails are the first code to build, and they are proven from the command line before the editor or payments exist. The week-by-week gates are in the [roadmap](docs/roadmap.md).
 
 ## Contributing
 
 You can help with little design or frontend experience.
 
-- Clarify wording that is hard to follow
-- Suggest a lesson that would have helped you
-- Add a small example once the lesson format is in place
-- Improve a checklist
-- Flag a step that assumes knowledge the reader may not have
+- Clarify wording that is hard to follow.
+- Flag a rule that assumes knowledge a beginner does not have.
+- Propose an industry pack, a token, or a guardrail case.
 
-Open an issue to propose a lesson, or a pull request to improve the writing. First contributions are welcome.
+Open an issue or a pull request. First contributions are welcome.
 
 ## License
 
