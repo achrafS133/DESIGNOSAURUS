@@ -1,9 +1,10 @@
-import { Project, Node, SyntaxKind, ScriptKind, ts } from "ts-morph";
+import morph from "ts-morph";
+const { Project, Node, SyntaxKind, ts } = morph;
 import { classifyClass, repairClasses } from "./policy.mjs";
 
 function parse(source) {
   const project = new Project({ useInMemoryFileSystem: true, compilerOptions: { jsx: ts.JsxEmit.Preserve, noResolve: true, noLib: true }, skipAddingFilesFromTsConfig: true });
-  const file = project.createSourceFile("generated.tsx", source, { scriptKind: ScriptKind.TSX });
+  const file = project.createSourceFile("generated.tsx", source, { scriptKind: ts.ScriptKind.TSX });
   const errors = project.getProgram().compilerObject.getSyntacticDiagnostics(file.compilerNode);
   return { file, errors };
 }

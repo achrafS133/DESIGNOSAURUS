@@ -64,3 +64,15 @@ The first fixture intentionally contains accessibility violations. The second is
 The auditor uses axe-core in jsdom, with input scripts and subresource loading disabled, and only a selected set of structural rules. It does not run generated React/TSX or external CSS. jsdom has no real visual layout; rendered contrast, keyboard interaction, focus behavior and screen reader testing require browser and manual checks. See https://github.com/dequelabs/axe-core#supported-browsers and https://github.com/jsdom/jsdom.
 
 The engine suggests fixes rather than inventing labels, alt text or semantic heading structure. Incomplete or missing rule results are not treated as passes. A passing static audit is not an accessibility certification. The tool is for local fixtures, not a hardened security sandbox or public untrusted-input service. Unified pre-preview enforcement remains follow-up work.
+
+## Unified static validation pipeline
+
+```sh
+npm run validate -- examples/pipeline-page.tsx fintech light "Account settings" --repair
+```
+
+Runs context resolution, AST audit (optional repair and re-audit), contrast audit (optional gamut normalization and repair), a restricted static TSX-to-HTML renderer and axe-core. Each failed or errored stage stops the pipeline. Successful reports include the exact static HTML, candidate source and candidate tokens. Without repair, normalization requirements also block the pipeline.
+
+Only a single const parameterless arrow component with literal native JSX is supported. No imports, executable expressions, custom components, event handlers or spreads are executed. This is a conservative preflight, not a security sandbox, not a React runtime and not approval to publish. It does not apply compiled CSS to the HTML or check arbitrary foreground/background combinations, actual rendered layout or interactivity. Browser validation, a trusted component renderer, compiler enforcement and complete accessibility review remain required.
+
+The existing AST and accessibility test failures have not been diagnosed from their summary alone. The full dependency-backed suite must pass before merging. The AST parser now uses the CommonJS default import and TypeScript's own ScriptKind to avoid potential ESM named-export incompatibilities.
