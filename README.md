@@ -68,10 +68,6 @@ Open an issue or a pull request. First contributions are welcome.
 
 Licensed under the [MIT License](LICENSE).
 
-## Brand
-
-The project mark is a stegosaurus. The plates on its back carry design and code icons: interface, brush, components, color, layout grids, and source code. Use [`logo_project.png`](logo_project.png) when you need the logo.
-
 <p align="center">
-  <img alt="DESIGNOSAURUS terminal card: the stegosaurus drawn in characters, with the product readout beside it" src="designosaurus-terminal.svg" />
+  <img width="100%" alt="DESIGNOSAURUS terminal card: the stegosaurus drawn in characters, with the product readout beside it" src="designosaurus-terminal.svg" />
 </p>
