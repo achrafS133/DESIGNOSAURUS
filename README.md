@@ -71,3 +71,28 @@ Licensed under the [MIT License](LICENSE).
 <p align="center">
   <img width="100%" alt="DESIGNOSAURUS terminal card: the stegosaurus drawn in characters, with the product readout beside it" src="designosaurus-terminal.svg" />
 </p>
+
+## Authors
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <a href="https://www.linkedin.com/in/achraf-errahouti/">
+        <img src="authors/achraf-errahouti.png" width="180" alt="QR code for Achraf Errahouti's LinkedIn" />
+      </a>
+      <br />
+      <a href="https://www.linkedin.com/in/achraf-errahouti/"><strong>Achraf Errahouti</strong></a>
+      <br />
+      Data and AI Engineer
+    </td>
+    <td align="center">
+      <a href="https://www.linkedin.com/in/adam-imloul/">
+        <img src="authors/adam-imloul.png" width="180" alt="QR code for Adam Imloul's LinkedIn" />
+      </a>
+      <br />
+      <a href="https://www.linkedin.com/in/adam-imloul/"><strong>Adam Imloul</strong></a>
+      <br />
+      Data Scientist &amp; AI Engineer
+    </td>
+  </tr>
+</table>
