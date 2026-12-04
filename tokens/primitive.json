@@ -111,6 +111,83 @@
           ],
           "alpha": 1
         }
+      },
+      "mint": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.86,
+            0.12,
+            155
+          ],
+          "alpha": 1
+        }
+      },
+      "aqua": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.85,
+            0.095,
+            185
+          ],
+          "alpha": 1
+        }
+      },
+      "blueDeep": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.34,
+            0.12,
+            255
+          ],
+          "alpha": 1
+        }
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.19,
+            0.01,
+            65
+          ],
+          "alpha": 1
+        }
+      },
+      "cream": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.97,
+            0.012,
+            80
+          ],
+          "alpha": 1
+        }
+      },
+      "rust": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.35,
+            0.09,
+            45
+          ],
+          "alpha": 1
+        }
+      },
+      "sand": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.87,
+            0.09,
+            75
+          ],
+          "alpha": 1
+        }
       }
     },
     "dimension": {

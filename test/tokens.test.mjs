@@ -7,7 +7,7 @@ const read = async path => JSON.parse(await readFile(new URL('../tokens/' + path
 const p = await read('primitive.json');
 const s = await read('semantic.json');
 const alias = (type, path) => ({ $type: type, $value: '{' + path + '}' });
-for (const domain of ['fintech', 'healthtech', 'devtools']) {
+for (const domain of ['fintech', 'healthtech', 'devtools', 'ecommerce']) {
   test('resolves ' + domain + ' without exposing primitive names', async () => {
     const context = await read('contexts/' + domain + '.json');
     const theme = resolveTheme(p, s, context);

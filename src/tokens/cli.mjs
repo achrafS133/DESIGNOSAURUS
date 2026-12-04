@@ -1,17 +1,10 @@
-import { readFile } from 'node:fs/promises';
-import { resolveTheme } from './resolve.mjs';
-
-const domains = ['fintech', 'healthtech', 'devtools'];
-const domain = process.argv[2];
-async function readTokenFile(path) {
-  return JSON.parse(await readFile(new URL('../../tokens/' + path, import.meta.url), 'utf8'));
-}
+import { INDUSTRIES, MODES, isIndustry, isMode, loadTheme } from "./load.mjs";
 try {
-  if (!domains.includes(domain)) throw new Error('Usage: npm run theme -- <' + domains.join('|') + '>');
-  const [primitives, semantics, context] = await Promise.all([
-    readTokenFile('primitive.json'), readTokenFile('semantic.json'), readTokenFile('contexts/' + domain + '.json')
-  ]);
-  console.log(JSON.stringify(resolveTheme(primitives, semantics, context), null, 2));
+  const [industry, mode] = process.argv.slice(2);
+  if (!isIndustry(industry) || (mode !== undefined && !isMode(mode)) || process.argv.length > 4) {
+    throw new Error("Usage: pnpm theme <" + INDUSTRIES.join("|") + "> [" + MODES.join("|") + "]");
+  }
+  console.log(JSON.stringify(await loadTheme(industry, mode), null, 2));
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

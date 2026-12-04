@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { toCssValue } from "../src/compiler/transforms.js";
 import { toCssName, toTailwindName } from "../src/compiler/formats.js";
 import { buildTheme } from "../src/compiler/build.js";
-import { INDUSTRIES } from "../src/compiler/types.js";
+import { INDUSTRIES, MODES } from "../src/compiler/types.js";
 
 test("serializes OKLCH, dimensions and font families", () => {
   assert.equal(toCssValue("color", {colorSpace:"oklch",components:[0.5,0.1,150]}), "oklch(0.5 0.1 150 / 1)");
@@ -25,11 +25,12 @@ test("uses stable kebab-case and distinct namespaces", () => {
   assert.notEqual(toCssName(["radius","card"]), toTailwindName(["radius","card"],"dimension"));
   assert.notEqual(toCssName(["font","body"]), toTailwindName(["font","body"],"fontFamily"));
 });
-for (const industry of INDUSTRIES) {
-  test(`builds ${industry} with deterministic semantic CSS and Tailwind mappings`, async () => {
+for (const industry of INDUSTRIES) for (const mode of MODES) {
+  test(`builds ${industry}/${mode} with deterministic semantic CSS and Tailwind mappings`, async () => {
     const root = await mkdtemp(join(tmpdir(), "designosaurus-"));
     try {
-      const { outputDirectory } = await buildTheme(industry, root);
+      const { outputDirectory } = await buildTheme(industry, root, mode);
+      assert.equal(outputDirectory, join(root, industry, mode));
       const css = await readFile(join(outputDirectory,"theme.css"),"utf8");
       const tailwind = await readFile(join(outputDirectory,"tailwind.css"),"utf8");
       assert.match(css, /--ds-surface-page: oklch\(/);
@@ -44,7 +45,7 @@ for (const industry of INDUSTRIES) {
         assert.notEqual(name, ref);
         assert.ok(css.includes(ref + ":"));
       }
-      await buildTheme(industry, root);
+      await buildTheme(industry, root, mode);
       assert.equal(await readFile(join(outputDirectory,"theme.css"),"utf8"), css);
       assert.equal(await readFile(join(outputDirectory,"tailwind.css"),"utf8"), tailwind);
     } finally { await rm(root,{recursive:true,force:true}); }

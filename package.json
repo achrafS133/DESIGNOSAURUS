@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --import tsx --test test/tokens.test.mjs test/compiler.test.ts",
+    "test": "node --import tsx --test test/tokens.test.mjs test/themes.test.mjs test/compiler.test.ts",
     "theme": "node src/tokens/cli.mjs",
     "build:tokens": "tsx scripts/build-tokens.ts",
     "typecheck": "tsc --noEmit"

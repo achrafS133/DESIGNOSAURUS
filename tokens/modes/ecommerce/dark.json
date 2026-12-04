@@ -1,0 +1,28 @@
+{
+  "surface": {
+    "page": {
+      "$type": "color",
+      "$value": "{primitive.color.ink}"
+    },
+    "card": {
+      "$type": "color",
+      "$value": "{primitive.color.panel}"
+    }
+  },
+  "text": {
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.color.cream}"
+    },
+    "onAccent": {
+      "$type": "color",
+      "$value": "{primitive.color.ink}"
+    }
+  },
+  "action": {
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.color.sand}"
+    }
+  }
+}

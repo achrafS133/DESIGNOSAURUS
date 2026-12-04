@@ -6,24 +6,22 @@ Requires Node.js 22 or newer and pnpm.
 pnpm install
 pnpm test
 pnpm typecheck
-pnpm theme fintech
+pnpm theme fintech dark
 pnpm build:tokens
-pnpm build:tokens healthtech
+pnpm build:tokens healthtech dark
 ```
 
-The resolver validates whole-token aliases, inherited types, unknown overrides, missing references and cycles. Primitive names are not exposed to consumers.
+Four industry contexts (fintech, healthtech, devtools, ecommerce) support light and dark. Default appearance is light except DevTools (dark). Mode files override colors while retaining layout and typography.
 
-Style Dictionary compiles the resolved semantic tokens into `dist/<industry>/theme.css` and `dist/<industry>/tailwind.css`. The former declares stable kebab-case `--ds-*` CSS variables. The latter defines Tailwind v4 theme aliases with `@theme inline`, using a separate namespace to avoid self-references.
+The compiler writes `dist/<industry>/<mode>/theme.css` and `dist/<industry>/<mode>/tailwind.css`. This replaces the former one-directory-per-industry layout. Running `pnpm build:tokens` builds all eight themes; supply industry and optional mode to narrow the build. The theme CLI defaults to the original industry appearance.
 
-For a Tailwind v4 app, import the selected theme in its stylesheet:
+In a Tailwind v4 app import one selected theme:
 
 ```css
 @import "tailwindcss";
-@import "./dist/fintech/tailwind.css";
+@import "./dist/fintech/dark/tailwind.css";
 ```
 
-Adjust the relative path for your application. Utilities include `bg-surface-card`, `text-text-primary`, `text-text-on-accent`, `rounded-card`, `p-content` and `font-body`. Import only one industry theme at a time.
+CSS exports stable `--ds-*` variables. Tailwind aliases reference them without circular references. Utilities include `bg-surface-card`, `text-text-primary`, `text-text-on-accent`, `rounded-card`, `p-content` and `font-body`. Runtime stylesheet switching is not implemented yet. Do not import several root themes at once.
 
-Generated dist files are ignored by Git. The first install generates the pnpm lockfile; commit it after verification.
-
-This is a deliberately limited DTCG subset. The draft palettes are not contrast validated. Light/dark pairs, e-commerce, full modular typography, APCA, WCAG checks and automatic repair are follow-up work. No accessibility or latency guarantee is made.
+Generated dist files are ignored. Generate and commit the pnpm lockfile after dependency installation and verification. This remains a limited DTCG subset; palettes are draft, contrast validation and automatic repair are follow-up work. No accessibility or latency guarantee is made.

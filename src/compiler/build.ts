@@ -1,13 +1,9 @@
 import StyleDictionary from "style-dictionary";
 import { resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
-import { readFile } from "node:fs/promises";
-import { resolveTheme } from "../tokens/resolve.mjs";
-import { isIndustry, type Industry, type BuildResult, type DesignToken } from "./types.js";
+import { loadTheme } from "../tokens/load.mjs";
+import { defaultMode, type Industry, type Mode, type BuildResult, type DesignToken } from "./types.js";
 import "./formats.js";
 
-const tokenDirectory = fileURLToPath(new URL("../../tokens/", import.meta.url));
-const readJson = async (path: string): Promise<unknown> => JSON.parse(await readFile(path, "utf8"));
 interface TokenTree { [key: string]: TokenTree | DesignToken }
 function nestTokens(tokens: Record<string, DesignToken>): TokenTree {
   const result: TokenTree = {};
@@ -29,17 +25,12 @@ function nestTokens(tokens: Record<string, DesignToken>): TokenTree {
   }
   return result;
 }
-export async function buildTheme(industry: Industry, outputRoot = "dist"): Promise<BuildResult> {
-  if (!isIndustry(industry)) throw new Error(`Unsupported industry: ${industry}`);
-  const [primitives, semantics, context] = await Promise.all([
-    readJson(resolve(tokenDirectory, "primitive.json")),
-    readJson(resolve(tokenDirectory, "semantic.json")),
-    readJson(resolve(tokenDirectory, "contexts", industry + ".json"))
-  ]);
-  const outputDirectory = resolve(outputRoot, industry);
+export async function buildTheme(industry: Industry, outputRoot = "dist", mode: Mode = defaultMode(industry)): Promise<BuildResult> {
+  const tokens = await loadTheme(industry, mode);
+  const outputDirectory = resolve(outputRoot, industry, mode);
   const dictionary = new StyleDictionary({
     usesDtcg: true,
-    tokens: nestTokens(resolveTheme(primitives, semantics, context)),
+    tokens: nestTokens(tokens),
     platforms: {
       css: {
         buildPath: outputDirectory + sep,
@@ -51,5 +42,5 @@ export async function buildTheme(industry: Industry, outputRoot = "dist"): Promi
     }
   });
   await dictionary.buildAllPlatforms();
-  return { industry, outputDirectory };
+  return { industry, mode, outputDirectory };
 }
