@@ -1,0 +1,26 @@
+{
+  "action": {
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.color.green}"
+    }
+  },
+  "radius": {
+    "card": {
+      "$type": "dimension",
+      "$value": "{primitive.dimension.s4}"
+    }
+  },
+  "space": {
+    "content": {
+      "$type": "dimension",
+      "$value": "{primitive.dimension.s8}"
+    }
+  },
+  "font": {
+    "data": {
+      "$type": "fontFamily",
+      "$value": "{primitive.font.mono}"
+    }
+  }
+}

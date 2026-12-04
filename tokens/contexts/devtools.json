@@ -1,0 +1,46 @@
+{
+  "surface": {
+    "page": {
+      "$type": "color",
+      "$value": "{primitive.color.dark}"
+    },
+    "card": {
+      "$type": "color",
+      "$value": "{primitive.color.panel}"
+    }
+  },
+  "text": {
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.color.light}"
+    },
+    "onAccent": {
+      "$type": "color",
+      "$value": "{primitive.color.dark}"
+    }
+  },
+  "action": {
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.color.blue}"
+    }
+  },
+  "radius": {
+    "card": {
+      "$type": "dimension",
+      "$value": "{primitive.dimension.s8}"
+    }
+  },
+  "space": {
+    "content": {
+      "$type": "dimension",
+      "$value": "{primitive.dimension.s12}"
+    }
+  },
+  "font": {
+    "data": {
+      "$type": "fontFamily",
+      "$value": "{primitive.font.mono}"
+    }
+  }
+}

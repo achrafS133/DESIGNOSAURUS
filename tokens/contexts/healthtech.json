@@ -1,0 +1,32 @@
+{
+  "surface": {
+    "page": {
+      "$type": "color",
+      "$value": "{primitive.color.warm}"
+    }
+  },
+  "text": {
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.color.cyan}"
+    }
+  },
+  "action": {
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.color.teal}"
+    }
+  },
+  "radius": {
+    "card": {
+      "$type": "dimension",
+      "$value": "{primitive.dimension.s12}"
+    }
+  },
+  "space": {
+    "content": {
+      "$type": "dimension",
+      "$value": "{primitive.dimension.s20}"
+    }
+  }
+}
