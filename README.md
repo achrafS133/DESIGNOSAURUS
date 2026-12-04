@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo_project.jpeg" alt="DESIGNOSAURUS logo: a stegosaurus whose plates are design and code icons" width="280" />
+  <img src="logo_project.png" alt="DESIGNOSAURUS logo: a stegosaurus whose plates are design and code icons" width="280" />
 </p>
 
 <h1 align="center">DESIGNOSAURUS</h1>
@@ -70,4 +70,4 @@ DESIGNOSAURUS is intended for release under the [MIT License](https://opensource
 
 ## Brand
 
-The project mark is a stegosaurus. The plates on its back carry design and code icons: interface, brush, components, color, layout grids, and source code. Use [`logo_project.jpeg`](logo_project.jpeg) when you need the logo.
+The project mark is a stegosaurus. The plates on its back carry design and code icons: interface, brush, components, color, layout grids, and source code. Use [`logo_project.png`](logo_project.png) when you need the logo.
