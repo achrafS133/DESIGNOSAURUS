@@ -1,0 +1,40 @@
+{
+  "surface": {
+    "page": {
+      "$type": "color",
+      "$value": "{primitive.color.cream}"
+    },
+    "card": {
+      "$type": "color",
+      "$value": "{primitive.color.white}"
+    }
+  },
+  "text": {
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.color.ink}"
+    },
+    "onAccent": {
+      "$type": "color",
+      "$value": "{primitive.color.white}"
+    }
+  },
+  "action": {
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.color.rust}"
+    }
+  },
+  "radius": {
+    "card": {
+      "$type": "dimension",
+      "$value": "{primitive.dimension.s8}"
+    }
+  },
+  "space": {
+    "content": {
+      "$type": "dimension",
+      "$value": "{primitive.dimension.s20}"
+    }
+  }
+}
