@@ -97,6 +97,43 @@ export async function recompilePage(input) {
   };
 }
 
+export async function restorePage(input) {
+  const source = typeof input?.source === "string" ? input.source : "";
+  const industry = input?.industry;
+  const mode = input?.mode;
+  const title = typeof input?.title === "string" && input.title.trim() ? input.title.trim() : "Restored page";
+  const useComponents = input?.useComponents === true;
+  const document = input?.document ?? null;
+  if (!source.trim()) throw new Error("Saved source is required.");
+  assertTheme(industry, mode);
+
+  const started = performance.now();
+  const report = await validateUi({ source, industry, mode, title, repair: true });
+  const theme = await themeFiles(industry, mode);
+  const pageType = typeof document?.pageType === "string" ? document.pageType : "landing";
+  return {
+    pass: report.pass,
+    status: report.status,
+    stages: report.stages.map(stage => ({
+      name: stage.name,
+      status: stage.status,
+      message: stage.report?.message ?? null
+    })),
+    source: report.candidate?.source ?? source,
+    title,
+    pageType,
+    industry,
+    mode,
+    detected: { industry, mode, pageType },
+    themeCss: theme.themeCss,
+    tailwindCss: theme.tailwindCss,
+    previewCss: previewCss(theme.themeCss),
+    document,
+    useComponents,
+    durationMs: Math.round(performance.now() - started)
+  };
+}
+
 export async function generatePage(input) {
   const prompt = typeof input?.prompt === "string" ? input.prompt.trim() : "";
   const industry = input?.industry;

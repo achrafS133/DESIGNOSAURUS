@@ -8,6 +8,7 @@ import {
   SandpackProvider
 } from "@codesandbox/sandpack-react";
 import JSZip from "jszip";
+import { UserMenu } from "./components/user-menu";
 
 const INDUSTRIES = [
   ["fintech", "FinTech"],
@@ -48,7 +49,24 @@ function appSource() {
   return `import "./preview.css";\nimport { Page } from "./Page";\n\nexport default function App() {\n  return <Page />;\n}\n`;
 }
 
-export function Editor() {
+type SavedProject = {
+  id: string;
+  title: string;
+  prompt: string;
+  industry: Industry;
+  mode: Mode;
+  source: string;
+  use_components: boolean;
+  document: UiDocument | null;
+};
+
+export function Editor({
+  userEmail,
+  initialProject = null
+}: {
+  userEmail: string;
+  initialProject?: SavedProject | null;
+}) {
   const [prompt, setPrompt] = useState("login page for a bank");
   const [industry, setIndustry] = useState<Industry>("fintech");
   const [mode, setMode] = useState<Mode>("light");
@@ -58,23 +76,62 @@ export function Editor() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
+  const [saveBusy, setSaveBusy] = useState(false);
+  const [saveNotice, setSaveNotice] = useState("");
   const [githubToken, setGithubToken] = useState("");
   const [githubOwner, setGithubOwner] = useState("");
   const [githubRepo, setGithubRepo] = useState("designosaurus-page");
   const [createRepo, setCreateRepo] = useState(true);
   const [privateRepo, setPrivateRepo] = useState(true);
   const requestId = useRef(0);
+  const [projectTitle, setProjectTitle] = useState("");
+
+  useEffect(() => {
+    if (!initialProject) return;
+    setPrompt(initialProject.prompt);
+    setIndustry(initialProject.industry);
+    setMode(initialProject.mode);
+    setUseComponents(initialProject.use_components);
+    setProjectTitle(initialProject.title);
+    void (async () => {
+      setBusy(true);
+      setError("");
+      try {
+        const response = await fetch("/api/restore", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            title: initialProject.title,
+            prompt: initialProject.prompt,
+            industry: initialProject.industry,
+            mode: initialProject.mode,
+            source: initialProject.source,
+            useComponents: initialProject.use_components,
+            document: initialProject.document
+          })
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error ?? "The saved project could not be loaded.");
+        setResult(body);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "The saved project could not be loaded.");
+      } finally {
+        setBusy(false);
+      }
+    })();
+  }, [initialProject]);
 
   useEffect(() => {
     if (!result?.pass || !result.source) {
       setSandpackFiles(null);
       return;
     }
+    const pageSource = result.source;
     let cancelled = false;
     void (async () => {
       const files: Record<string, string> = {
         "/App.tsx": appSource(),
-        "/Page.tsx": result.source,
+        "/Page.tsx": pageSource,
         "/preview.css": result.previewCss
       };
       if (result.useComponents) {
@@ -192,6 +249,35 @@ export function Editor() {
     }
   }
 
+  async function saveProject() {
+    if (!result?.source || !result.pass) return;
+    setSaveBusy(true);
+    setSaveNotice("");
+    setError("");
+    try {
+      const response = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          title: projectTitle || result.title,
+          prompt,
+          industry: result.industry,
+          mode: result.mode,
+          source: result.source,
+          use_components: result.useComponents,
+          document: result.document
+        })
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? "The project could not be saved.");
+      setSaveNotice("Project saved.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The project could not be saved.");
+    } finally {
+      setSaveBusy(false);
+    }
+  }
+
   async function exportToGitHub() {
     if (!result?.source || !result.pass) return;
     setExportBusy(true);
@@ -227,7 +313,10 @@ export function Editor() {
           <strong>DESIGNOSAURUS</strong>
           <span>Editor</span>
         </div>
-        <p>Offline compiler. No model call.</p>
+        <div className="topbar-end">
+          <p>Offline compiler. No model call.</p>
+          <UserMenu email={userEmail} />
+        </div>
       </header>
       <main className="workspace">
         <form className="controls" onSubmit={event => { event.preventDefault(); void generate(); }}>
@@ -257,6 +346,14 @@ export function Editor() {
           <div className="actions">
             <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Generating…" : "Generate"}</button>
           </div>
+          <label>
+            Project title
+            <input value={projectTitle} onChange={event => setProjectTitle(event.target.value)} placeholder={result?.title ?? "Generated page"} />
+          </label>
+          <button className="export" type="button" onClick={() => void saveProject()} disabled={!result?.pass || busy || saveBusy}>
+            {saveBusy ? "Saving…" : "Save project"}
+          </button>
+          {saveNotice ? <p className="note">{saveNotice}</p> : null}
           <button className="export" type="button" onClick={() => void downloadZip()} disabled={!result?.pass || busy || exportBusy}>
             {exportBusy ? "Preparing export…" : "Download ZIP"}
           </button>
@@ -314,7 +411,12 @@ export function Editor() {
               template="react-ts"
               theme={mode === "dark" ? "dark" : "light"}
               files={sandpackFiles}
-              options={{ activeFile: "/Page.tsx", visibleFiles: ["/Page.tsx"], editorHeight: "100%", editorWidthPercentage: 46 }}
+              options={{
+                activeFile: "/Page.tsx",
+                visibleFiles: ["/Page.tsx"],
+                editorHeight: "100%",
+                editorWidthPercentage: 46
+              } as { activeFile: string; visibleFiles: string[]; editorHeight: string; editorWidthPercentage: number }}
             >
               <SandpackLayout>
                 <SandpackCodeEditor readOnly />
