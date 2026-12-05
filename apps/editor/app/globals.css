@@ -99,34 +99,80 @@ textarea { min-height: 120px; resize: vertical; }
 
 .actions button, .export { width: 100%; }
 
-.export:disabled, .actions button:disabled { cursor: wait; opacity: 0.6; }
+.actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+.export:disabled, .actions button:disabled, .mode button:disabled, select:disabled, textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
 
 .note, .stages, .error { margin: 0; font-size: 13px; font-weight: 450; color: var(--muted); }
 
-.stages { list-style: none; padding: 0; display: grid; gap: 6px; }
-.stages li { display: flex; justify-content: space-between; gap: 12px; }
+.stages, .issues { list-style: none; padding: 0; margin: 0; }
+.stages { display: grid; gap: 10px; }
+.stage-row { display: flex; justify-content: space-between; gap: 12px; }
+.issues { display: grid; gap: 4px; margin-top: 4px; color: var(--danger); }
 .stages .passed { color: var(--ok); }
 .stages .failed, .stages .error { color: var(--danger); }
 
 .error { color: var(--danger); }
 
 .stage {
+  position: relative;
+  display: flex;
   min-width: 0;
   min-height: 0;
   height: 100%;
   padding: 16px;
 }
 
-.stage .sp-wrapper,
+.stage .sp-wrapper {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100% !important;
+}
+
 .stage .sp-layout,
 .stage .sp-preview,
-.stage .sp-editor {
+.stage .sp-editor,
+.stage .sp-stack {
+  min-width: 0;
+  min-height: 0;
   height: 100% !important;
 }
 
 .stage .sp-preview iframe {
+  width: 100% !important;
   height: 100% !important;
+  flex: 1 1 auto;
 }
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
+
+.loading {
+  position: absolute;
+  inset: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(243, 239, 230, 0.82);
+  color: var(--ink);
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
 
 .empty {
   height: 100%;

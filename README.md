@@ -674,11 +674,11 @@ DESIGNOSAURUS is currently in early development, with the token engine and stati
 | Phase 1 — Token Core | Implemented |
 | Phase 2 — Guardrail Engine | Implemented, verification ongoing |
 | Phase 3 — AI Generation | Started (schema, registry, offline compiler) |
-| Phase 4 — Editor & Sandbox | Started (Next.js editor, Sandpack preview, ZIP export) |
+| Phase 4 — Editor & Sandbox | Implemented |
 | Phase 5 — Accounts & Payments | Planned |
 | Phase 6 — Beta Launch | Planned |
 
-The current implementation operates through the command line. Model-backed generation, a production React renderer and a live visual editor are not yet available.
+The editor at `apps/editor` previews validated pages locally. Model-backed generation, accounts, and GitHub export are not yet available.
 
 ### Current Limitations
 
@@ -834,7 +834,7 @@ The editor in [apps/editor](apps/editor) is a Next.js page. It calls the same of
 npm run editor
 ```
 
-Open http://localhost:3000. Choose an industry and appearance, generate a page, switch the theme from the controls, and download a ZIP of `Page.tsx`, `theme.css`, and a minimal `package.json`. No API key is required. GitHub export is not part of this step.
+Open http://localhost:3000. Choose an industry and appearance, generate a page, and switch the theme from the controls. The preview updates without reloading the page. Download ZIP saves `Page.tsx`, `theme.css`, `tailwind.css`, a minimal `package.json`, and a short `README.md`. No API key is required. GitHub export is not part of this step.
 
 FinTech light, after a passing validation run:
 
