@@ -415,6 +415,7 @@ Failed or incomplete stages block candidate output.
 | `npm run a11y -- <file.html>` | Run a structural accessibility audit |
 | `npm run validate -- <file.tsx> <industry> <mode> "<title>" --repair` | Run the unified validation pipeline |
 | `npm run generate -- "<prompt>"` | Build a validated page from a prompt and write it when the pipeline passes |
+| `npm run editor` | Start the Next.js editor and Sandpack preview |
 
 ## Using Compiled Themes
 
@@ -633,15 +634,15 @@ DESIGNOSAURUS/
 
 ### Phase 4 — Editor & Sandbox
 
-- [ ] Initialize Next.js application.
-- [ ] Implement prompt interface.
-- [ ] Implement live UI preview.
+- [x] Initialize Next.js application.
+- [x] Implement prompt interface.
+- [x] Implement live UI preview.
 - [ ] Integrate approved React components.
-- [ ] Implement runtime industry switching.
-- [ ] Implement light and dark mode switching.
-- [ ] Implement validation dashboard.
-- [ ] Implement source code editor.
-- [ ] Implement ZIP export.
+- [x] Implement runtime industry switching.
+- [x] Implement light and dark mode switching.
+- [x] Implement validation dashboard.
+- [x] Implement source code editor.
+- [x] Implement ZIP export.
 - [ ] Implement GitHub export.
 
 ### Phase 5 — Accounts & Subscriptions
@@ -673,7 +674,7 @@ DESIGNOSAURUS is currently in early development, with the token engine and stati
 | Phase 1 — Token Core | Implemented |
 | Phase 2 — Guardrail Engine | Implemented, verification ongoing |
 | Phase 3 — AI Generation | Started (schema, registry, offline compiler) |
-| Phase 4 — Editor & Sandbox | Planned |
+| Phase 4 — Editor & Sandbox | Started (Next.js editor, Sandpack preview, ZIP export) |
 | Phase 5 — Accounts & Payments | Planned |
 | Phase 6 — Beta Launch | Planned |
 
@@ -824,3 +825,21 @@ npm run generate -- "dark mode dashboard for developers"
 ```
 
 The command prints the intent, the document, the TSX, and the validation report. A passing run writes `generated-page.tsx`. `durationMs` is the local compile time, not the model budget.
+
+## Editor (Phase 4)
+
+The editor in [apps/editor](apps/editor) is a Next.js page. It calls the same offline compiler and validation pipeline, then previews the validated TSX in Sandpack with the compiled theme.
+
+```sh
+npm run editor
+```
+
+Open http://localhost:3000. Choose an industry and appearance, generate a page, switch the theme from the controls, and download a ZIP of `Page.tsx`, `theme.css`, and a minimal `package.json`. No API key is required. GitHub export is not part of this step.
+
+FinTech light, after a passing validation run:
+
+![DESIGNOSAURUS editor showing a validated FinTech login page in light mode](docs/screenshots/editor-light.png)
+
+The same page after switching to dark. The TSX stays in place and the compiled theme changes:
+
+![DESIGNOSAURUS editor preview after switching the FinTech theme to dark](docs/screenshots/editor-dark.png)
