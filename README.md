@@ -414,6 +414,7 @@ Failed or incomplete stages block candidate output.
 | `npm run guard -- <file.tsx> --repair` | Repair supported design violations |
 | `npm run a11y -- <file.html>` | Run a structural accessibility audit |
 | `npm run validate -- <file.tsx> <industry> <mode> "<title>" --repair` | Run the unified validation pipeline |
+| `npm run generate -- "<prompt>"` | Build a validated page from a prompt and write it when the pipeline passes |
 
 ## Using Compiled Themes
 
@@ -507,11 +508,23 @@ DESIGNOSAURUS/
 │   │   ├── audit.mjs
 │   │   └── cli.mjs
 │   │
+│   ├── generation/
+│   │   ├── classifier.mjs
+│   │   ├── schema.mjs
+│   │   ├── provider.mjs
+│   │   ├── registry.mjs
+│   │   ├── compile.mjs
+│   │   ├── generator.mjs
+│   │   └── cli.mjs
+│   │
 │   └── pipeline/
 │       ├── orchestrator.mjs
 │       ├── render.mjs
 │       ├── index.mjs
 │       └── cli.mjs
+│
+├── schemas/
+│   └── ui-document.schema.json
 │
 ├── scripts/
 │   └── build-tokens.ts
@@ -529,7 +542,8 @@ DESIGNOSAURUS/
 │   ├── contrast.test.mjs
 │   ├── guardrails.test.mjs
 │   ├── accessibility.test.mjs
-│   └── pipeline.test.mjs
+│   ├── pipeline.test.mjs
+│   └── generation.test.mjs
 │
 ├── banner.png
 ├── logo_project.png
@@ -608,13 +622,13 @@ DESIGNOSAURUS/
 ### Phase 3 — AI & Context Classifier
 
 - [ ] Natural language prompt analysis.
-- [ ] Automatic industry classification.
-- [ ] Intent classification.
-- [ ] UI component JSON Schema.
-- [ ] Approved component registry.
+- [x] Automatic industry classification.
+- [x] Intent classification.
+- [x] UI component JSON Schema.
+- [x] Approved component registry.
 - [ ] Vercel AI SDK integration.
-- [ ] Structured UI generation.
-- [ ] Connect AI generation to the validation pipeline.
+- [x] Structured UI generation.
+- [x] Connect AI generation to the validation pipeline.
 - [ ] Measure generation performance.
 
 ### Phase 4 — Editor & Sandbox
@@ -658,12 +672,12 @@ DESIGNOSAURUS is currently in early development, with the token engine and stati
 | --- | --- |
 | Phase 1 — Token Core | Implemented |
 | Phase 2 — Guardrail Engine | Implemented, verification ongoing |
-| Phase 3 — AI Generation | Next |
+| Phase 3 — AI Generation | Started (schema, registry, offline compiler) |
 | Phase 4 — Editor & Sandbox | Planned |
 | Phase 5 — Accounts & Payments | Planned |
 | Phase 6 — Beta Launch | Planned |
 
-The current implementation operates through the command line. AI generation, a production React renderer and a live visual editor are not yet available.
+The current implementation operates through the command line. Model-backed generation, a production React renderer and a live visual editor are not yet available.
 
 ### Current Limitations
 
@@ -797,3 +811,16 @@ Licensed under the [MIT License](LICENSE).
   If you find this project interesting, consider giving it a ⭐.
 
 </div>
+
+## Generation (Phase 3)
+
+A prompt becomes a validated UI document, then TSX, then the same static validation pipeline. No model is called. The offline provider fills the document from the classified intent. Another provider with the same `fill(prompt)` shape can be injected later.
+
+The contract is [schemas/ui-document.schema.json](schemas/ui-document.schema.json). Regions are `hero`, `card`, `form`, and `list`, and the compiler renders them only through the approved native-element registry.
+
+```sh
+npm run generate -- "login page for a bank"
+npm run generate -- "dark mode dashboard for developers"
+```
+
+The command prints the intent, the document, the TSX, and the validation report. A passing run writes `generated-page.tsx`. `durationMs` is the local compile time, not the model budget.
