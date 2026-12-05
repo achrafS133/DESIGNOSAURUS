@@ -8,6 +8,7 @@ import {
   SandpackProvider
 } from "@codesandbox/sandpack-react";
 import JSZip from "jszip";
+import type { PlanQuota } from "../lib/billing/types";
 import { UserMenu } from "./components/user-menu";
 
 const INDUSTRIES = [
@@ -85,6 +86,30 @@ export function Editor({
   const [privateRepo, setPrivateRepo] = useState(true);
   const requestId = useRef(0);
   const [projectTitle, setProjectTitle] = useState("");
+  const [quota, setQuota] = useState<PlanQuota | null>(null);
+  const [quotaReady, setQuotaReady] = useState(false);
+  const [billingBusy, setBillingBusy] = useState(false);
+  const [billingNote, setBillingNote] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("billing") === "success") {
+      setBillingNote("Checkout completed. Pro appears after Stripe confirms the subscription.");
+    } else if (params.get("billing") === "cancel") {
+      setBillingNote("Checkout canceled. You are still on the Free plan.");
+    }
+    void (async () => {
+      try {
+        const response = await fetch("/api/billing/quota");
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error ?? "Could not read the plan.");
+        setQuota(body);
+        setQuotaReady(true);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Could not read the plan.");
+      }
+    })();
+  }, []);
 
   useEffect(() => {
     if (!initialProject) return;
@@ -164,7 +189,25 @@ export function Editor({
     return body.files as Record<string, string>;
   }
 
+  function rememberQuota(value: unknown) {
+    if (!value || typeof value !== "object") return;
+    const row = value as PlanQuota;
+    if (row.plan !== "free" && row.plan !== "pro") return;
+    setQuota({
+      plan: row.plan,
+      remaining: typeof row.remaining === "number" ? row.remaining : null,
+      used: typeof row.used === "number" ? row.used : 0,
+      limit: typeof row.limit === "number" ? row.limit : null,
+      hasCustomer: row.hasCustomer === true
+    });
+    setQuotaReady(true);
+  }
+
   async function generate(nextIndustry = industry, nextMode = mode, nextUseComponents = useComponents) {
+    if (quota?.plan === "free" && quota.remaining === 0) {
+      setError("Free plan limit reached (10 generations per day). Upgrade to Pro for unlimited generations.");
+      return;
+    }
     const id = ++requestId.current;
     setBusy(true);
     setError("");
@@ -176,15 +219,32 @@ export function Editor({
       });
       const body = await response.json();
       if (id !== requestId.current) return;
+      rememberQuota(body.quota);
       if (!response.ok) {
         setError(body.error ?? "Generation failed");
         return;
       }
-      setResult(body);
+      const generated = { ...body };
+      delete generated.quota;
+      setResult(generated);
     } catch {
       if (id === requestId.current) setError("The editor could not reach the generator.");
     } finally {
       if (id === requestId.current) setBusy(false);
+    }
+  }
+
+  async function openBilling(path: string) {
+    setBillingBusy(true);
+    setError("");
+    try {
+      const response = await fetch(path, { method: "POST" });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? "Billing could not be opened.");
+      window.location.assign(body.url);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Billing could not be opened.");
+      setBillingBusy(false);
     }
   }
 
@@ -343,8 +403,30 @@ export function Editor({
             />
             Use approved registry components (PageShell, SurfaceSection, PrimaryButton)
           </label>
+          <div className="plan-row">
+            <p className="note">
+              {!quotaReady
+                ? "Checking plan…"
+                : quota?.plan === "pro"
+                  ? "Pro · unlimited generations"
+                  : `${quota?.remaining ?? 0} of ${quota?.limit ?? 10} generations left today`}
+            </p>
+            <div className="plan-actions">
+              {quota?.plan !== "pro" ? (
+                <button type="button" onClick={() => void openBilling("/api/billing/checkout")} disabled={billingBusy}>
+                  {billingBusy ? "Opening…" : "Upgrade to Pro"}
+                </button>
+              ) : null}
+              {quota?.hasCustomer ? (
+                <button type="button" onClick={() => void openBilling("/api/billing/portal")} disabled={billingBusy}>
+                  {billingBusy ? "Opening…" : "Manage billing"}
+                </button>
+              ) : null}
+            </div>
+            {billingNote ? <p className="note">{billingNote}</p> : null}
+          </div>
           <div className="actions">
-            <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Generating…" : "Generate"}</button>
+            <button type="submit" disabled={busy || !prompt.trim() || (quota?.plan === "free" && quota.remaining === 0)}>{busy ? "Generating…" : "Generate"}</button>
           </div>
           <label>
             Project title

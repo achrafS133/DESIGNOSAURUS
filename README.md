@@ -647,12 +647,12 @@ DESIGNOSAURUS/
 
 ### Phase 5 — Accounts & Subscriptions
 
-- [ ] Supabase authentication.
-- [ ] User dashboard.
-- [ ] Project persistence.
-- [ ] Stripe integration.
-- [ ] Free and Pro plans.
-- [ ] Usage limits.
+- [x] Supabase authentication.
+- [x] User dashboard.
+- [x] Project persistence.
+- [x] Stripe integration.
+- [x] Free and Pro plans.
+- [x] Usage limits.
 
 ### Phase 6 — Beta Launch
 
@@ -675,7 +675,7 @@ DESIGNOSAURUS is currently in early development, with the token engine and stati
 | Phase 2 — Guardrail Engine | Implemented, verification ongoing |
 | Phase 3 — AI Generation | Started (schema, registry, offline compiler) |
 | Phase 4 — Editor & Sandbox | Implemented |
-| Phase 5 — Accounts & Payments | Planned |
+| Phase 5 — Accounts & Payments | Started (auth, projects, Stripe) |
 | Phase 6 — Beta Launch | Planned |
 
 The current implementation operates through the command line. Model-backed generation, a production React renderer and a live visual editor are not yet available.
@@ -843,3 +843,7 @@ FinTech light, after a passing validation run:
 The same page after switching to dark. The TSX stays in place and the compiled theme changes:
 
 ![DESIGNOSAURUS editor preview after switching the FinTech theme to dark](docs/screenshots/editor-dark.png)
+
+## Accounts (Phase 5)
+
+Sign-in uses Supabase email and password. Saved projects stay on the signed-in account. The Free plan allows 10 generations per UTC day. Pro is unlimited. The editor shows the remaining uses and checks the limit before generation. Checkout and the Stripe webhook update the plan in Supabase. Env vars and the billing SQL are documented in [apps/editor/README.md](apps/editor/README.md).

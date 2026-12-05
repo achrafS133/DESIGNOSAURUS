@@ -6,7 +6,7 @@ export async function middleware(request: NextRequest) {
     return await updateSession(request);
   } catch {
     const { pathname } = request.nextUrl;
-    if (pathname === "/login" || pathname === "/signup" || pathname.startsWith("/auth/")) {
+    if (pathname === "/login" || pathname === "/signup" || pathname.startsWith("/auth/") || pathname === "/api/billing/webhook") {
       return NextResponse.next();
     }
     const redirect = request.nextUrl.clone();

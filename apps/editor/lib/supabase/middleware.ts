@@ -21,8 +21,9 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   const { pathname } = request.nextUrl;
   const isAuthRoute = pathname === "/login" || pathname === "/signup" || pathname.startsWith("/auth/");
+  const isWebhook = pathname === "/api/billing/webhook";
 
-  if (!user && !isAuthRoute) {
+  if (!user && !isAuthRoute && !isWebhook) {
     const redirect = request.nextUrl.clone();
     redirect.pathname = "/login";
     redirect.searchParams.set("next", pathname);
