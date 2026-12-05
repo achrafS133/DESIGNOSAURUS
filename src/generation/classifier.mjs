@@ -16,7 +16,7 @@ const MODE_KEYWORDS = {
 const PAGE_KEYWORDS = [
   ["form", ["sign in", "login", "register", "form", "appointment"]],
   ["dashboard", ["dashboard", "overview", "console"]],
-  ["catalog", ["catalog", "products", "cart", "checkout"]]
+  ["catalog", ["catalog", "products", "product grid", "grid", "cart", "checkout"]]
 ];
 
 function escapeRegExp(value) {

@@ -98,6 +98,55 @@ test("schema rejects unknown fields and region kinds before compilation", () => 
   }), /Invalid UI document/);
 });
 
+test("healthtech hospital landing uses a richer multi-region layout", async () => {
+  const generated = generateFromPrompt("i want front for hospital");
+  assert.equal(generated.industry, "healthtech");
+  assert.equal(generated.pageType, "landing");
+  assert.equal(generated.title, "Hospital care portal");
+  assert.equal(generated.document.regions.length, 4);
+  assert.equal(generated.document.regions[0].kind, "hero");
+  assert.match(generated.source, /Trusted hospital care/);
+  const report = await validateUi({
+    source: generated.source,
+    industry: generated.industry,
+    mode: generated.mode,
+    title: generated.title,
+    repair: true
+  });
+  assert.equal(report.pass, true, JSON.stringify(report.stages, null, 2));
+});
+
+test("healthtech appointment prompts compile as an appointment form", async () => {
+  const generated = generateFromPrompt("book appointment at the clinic");
+  assert.equal(generated.pageType, "form");
+  assert.equal(generated.document.regions[0].heading, "Book an appointment");
+  assert.deepEqual(generated.document.regions[0].fields, ["text", "email", "search"]);
+  const report = await validateUi({
+    source: generated.source,
+    industry: generated.industry,
+    mode: generated.mode,
+    title: generated.title,
+    repair: true
+  });
+  assert.equal(report.pass, true, JSON.stringify(report.stages, null, 2));
+});
+
+test("ecommerce product grid prompts use a hero plus product list", async () => {
+  const generated = generateFromPrompt("product grid for my ecommerce store");
+  assert.equal(generated.pageType, "catalog");
+  assert.equal(generated.document.regions.length, 2);
+  assert.equal(generated.document.regions[1].heading, "Product grid");
+  assert.equal(generated.document.regions[1].items.length, 6);
+  const report = await validateUi({
+    source: generated.source,
+    industry: generated.industry,
+    mode: generated.mode,
+    title: generated.title,
+    repair: true
+  });
+  assert.equal(report.pass, true, JSON.stringify(report.stages, null, 2));
+});
+
 test("an injected provider is schema-checked and compiled", async () => {
   const generated = generateFromPrompt("this prompt is ignored", {
     provider: {

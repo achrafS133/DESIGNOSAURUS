@@ -1,5 +1,110 @@
 import { classifyIntent } from "./classifier.mjs";
 
+const STOP_WORDS = new Set([
+  "a", "an", "the", "i", "we", "you", "me", "my", "our", "your",
+  "want", "need", "would", "like", "please", "build", "create", "make", "design",
+  "for", "to", "of", "and", "or", "with", "from", "into", "at", "on",
+  "page", "front", "homepage", "home", "website", "site", "ui", "ux", "app", "screen",
+  "simple", "basic", "new", "some", "just", "really", "very"
+]);
+
+const DEFAULT_TITLES = {
+  healthtech: {
+    landing: "Patient care portal",
+    form: "Patient access",
+    dashboard: "Care overview",
+    catalog: "Health services"
+  },
+  fintech: {
+    landing: "Secure financial platform",
+    form: "Account access",
+    dashboard: "Finance dashboard",
+    catalog: "Product catalog"
+  },
+  devtools: {
+    landing: "Developer platform",
+    form: "Developer sign in",
+    dashboard: "Developer console",
+    catalog: "Tool catalog"
+  },
+  ecommerce: {
+    landing: "Online store",
+    form: "Customer sign in",
+    dashboard: "Store dashboard",
+    catalog: "Product catalog"
+  }
+};
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function promptHas(prompt, keyword) {
+  const parts = String(keyword).trim().toLowerCase().split(/\s+/).map(escapeRegExp);
+  const body = parts.length === 1 ? `${parts[0]}s?` : parts.join("\\s+");
+  return new RegExp(`\\b${body}\\b`, "i").test(String(prompt));
+}
+
+function cleanPrompt(prompt = "") {
+  return String(prompt).replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function titleCase(value) {
+  return value.replace(/\b[a-z]/g, letter => letter.toUpperCase());
+}
+
+function contentWords(prompt) {
+  return cleanPrompt(prompt)
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(word => word.length > 1 && !STOP_WORDS.has(word));
+}
+
+function titleFromPrompt(prompt, intent) {
+  const words = contentWords(prompt);
+  if (promptHas(prompt, "hospital")) return "Hospital care portal";
+  if (promptHas(prompt, "clinic")) return "Clinic patient portal";
+  if (promptHas(prompt, "pharmacy")) return "Pharmacy services";
+  if (promptHas(prompt, "appointment")) return "Book a medical appointment";
+  if (words.length === 0) {
+    return DEFAULT_TITLES[intent.industry]?.[intent.pageType] ?? "Generated page";
+  }
+  const title = titleCase(words.slice(0, 8).join(" ")).slice(0, 80).trim();
+  return title || (DEFAULT_TITLES[intent.industry]?.[intent.pageType] ?? "Generated page");
+}
+
+function healthtechLandingCopy(prompt) {
+  const hospital = promptHas(prompt, "hospital");
+  return {
+    heroHeading: hospital ? "Trusted hospital care for every patient" : "Your health, supported every day",
+    heroBody: hospital
+      ? "Find emergency, outpatient, and specialist services in one accessible front door for your hospital."
+      : "Connect with clinical teams, schedule care, and review services with confidence.",
+    heroButton: hospital ? "Explore hospital services" : "View care options",
+    emergencyHeading: "24/7 emergency care",
+    emergencyBody: "Urgent care teams and triage nurses are available around the clock.",
+    emergencyButton: "Emergency information",
+    visitHeading: "Outpatient appointments",
+    visitBody: "Request visits with primary care, pediatrics, and specialist departments.",
+    visitButton: "Book a visit",
+    listHeading: hospital ? "Hospital departments" : "Clinical services",
+    listItems: hospital
+      ? ["Emergency medicine", "Primary care", "Imaging and laboratories", "Inpatient services", "Pharmacy"]
+      : ["Primary care", "Specialist visits", "Preventive screenings", "Virtual consultations", "Pharmacy pickup"]
+  };
+}
+
+function ecommerceCatalogCopy(prompt) {
+  const grid = promptHas(prompt, "grid") || promptHas(prompt, "products");
+  return {
+    heroHeading: grid ? "Browse our product grid" : "Shop the latest collection",
+    heroBody: "Compare featured products, seasonal picks, and essentials with a consistent storefront layout.",
+    heroButton: "Shop featured items",
+    listHeading: grid ? "Product grid" : "Featured products",
+    listItems: ["Wireless earbuds", "Desk lamp", "Water bottle", "Notebook set", "Travel pouch", "Gift card"]
+  };
+}
+
 const TEMPLATES = {
   form: {
     regions: [
@@ -42,20 +147,89 @@ const TEMPLATES = {
   }
 };
 
-function titleFromPrompt(prompt = "") {
-  const cleaned = String(prompt).replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
-  const title = cleaned.split(" ").filter(Boolean).slice(0, 5).join(" ").slice(0, 80).trim();
-  return title || "Generated page";
+const INDUSTRY_VARIANTS = {
+  "healthtech:landing": (prompt) => {
+    const copy = healthtechLandingCopy(prompt);
+    return {
+      regions: [
+        {
+          kind: "hero",
+          heading: copy.heroHeading,
+          body: copy.heroBody,
+          button: copy.heroButton
+        },
+        {
+          kind: "card",
+          heading: copy.emergencyHeading,
+          body: copy.emergencyBody,
+          button: copy.emergencyButton
+        },
+        {
+          kind: "card",
+          heading: copy.visitHeading,
+          body: copy.visitBody,
+          button: copy.visitButton
+        },
+        {
+          kind: "list",
+          heading: copy.listHeading,
+          items: copy.listItems
+        }
+      ]
+    };
+  },
+  "healthtech:form": (prompt) => {
+    const appointment = promptHas(prompt, "appointment") || promptHas(prompt, "visit") || promptHas(prompt, "schedule");
+    if (!appointment) return null;
+    return {
+      regions: [
+        {
+          kind: "form",
+          heading: "Book an appointment",
+          fields: ["text", "email", "search"],
+          submitLabel: "Request appointment"
+        }
+      ]
+    };
+  },
+  "ecommerce:catalog": (prompt) => {
+    const copy = ecommerceCatalogCopy(prompt);
+    return {
+      regions: [
+        {
+          kind: "hero",
+          heading: copy.heroHeading,
+          body: copy.heroBody,
+          button: copy.heroButton
+        },
+        {
+          kind: "list",
+          heading: copy.listHeading,
+          items: copy.listItems
+        }
+      ]
+    };
+  }
+};
+
+function resolveRegions(prompt, intent) {
+  const variantKey = `${intent.industry}:${intent.pageType}`;
+  const variant = INDUSTRY_VARIANTS[variantKey];
+  if (variant) {
+    const document = variant(prompt, intent);
+    if (document?.regions?.length) return structuredClone(document.regions);
+  }
+  const template = TEMPLATES[intent.pageType] ?? TEMPLATES.landing;
+  return structuredClone(template.regions);
 }
 
 export function documentFromIntent(prompt, intent) {
-  const template = TEMPLATES[intent.pageType] ?? TEMPLATES.landing;
   return {
-    title: titleFromPrompt(prompt),
+    title: titleFromPrompt(prompt, intent),
     industry: intent.industry,
     mode: intent.mode,
     pageType: intent.pageType,
-    regions: structuredClone(template.regions)
+    regions: resolveRegions(prompt, intent)
   };
 }
 
