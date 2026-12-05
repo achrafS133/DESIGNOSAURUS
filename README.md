@@ -637,13 +637,13 @@ DESIGNOSAURUS/
 - [x] Initialize Next.js application.
 - [x] Implement prompt interface.
 - [x] Implement live UI preview.
-- [ ] Integrate approved React components.
+- [x] Integrate approved React components.
 - [x] Implement runtime industry switching.
 - [x] Implement light and dark mode switching.
 - [x] Implement validation dashboard.
 - [x] Implement source code editor.
 - [x] Implement ZIP export.
-- [ ] Implement GitHub export.
+- [x] Implement GitHub export.
 
 ### Phase 5 — Accounts & Subscriptions
 
@@ -834,7 +834,7 @@ The editor in [apps/editor](apps/editor) is a Next.js page. It calls the same of
 npm run editor
 ```
 
-Open http://localhost:3000. Choose an industry and appearance, generate a page, switch the theme from the controls, and download a ZIP of `Page.tsx`, `theme.css`, and a minimal `package.json`. No API key is required. GitHub export is not part of this step.
+Open http://localhost:3000. Generate a validated page, preview it in Sandpack, optionally switch to approved registry components, then download a ZIP or push the export to GitHub with a personal access token. No API key is required.
 
 FinTech light, after a passing validation run:
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   SandpackCodeEditor,
   SandpackLayout,
@@ -19,6 +19,13 @@ const INDUSTRIES = [
 type Industry = (typeof INDUSTRIES)[number][0];
 type Mode = "light" | "dark";
 type Stage = { name: string; status: string; message: string | null };
+type UiDocument = {
+  title: string;
+  industry: Industry;
+  mode: Mode;
+  pageType: string;
+  regions: unknown[];
+};
 type Generated = {
   pass: boolean;
   status: string;
@@ -32,19 +39,75 @@ type Generated = {
   themeCss: string;
   tailwindCss: string;
   previewCss: string;
+  document: UiDocument;
+  useComponents: boolean;
   durationMs: number;
 };
+
+function appSource() {
+  return `import "./preview.css";\nimport { Page } from "./Page";\n\nexport default function App() {\n  return <Page />;\n}\n`;
+}
 
 export function Editor() {
   const [prompt, setPrompt] = useState("login page for a bank");
   const [industry, setIndustry] = useState<Industry>("fintech");
   const [mode, setMode] = useState<Mode>("light");
+  const [useComponents, setUseComponents] = useState(false);
   const [result, setResult] = useState<Generated | null>(null);
+  const [sandpackFiles, setSandpackFiles] = useState<Record<string, string> | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [githubToken, setGithubToken] = useState("");
+  const [githubOwner, setGithubOwner] = useState("");
+  const [githubRepo, setGithubRepo] = useState("designosaurus-page");
+  const [createRepo, setCreateRepo] = useState(true);
+  const [privateRepo, setPrivateRepo] = useState(true);
   const requestId = useRef(0);
 
-  async function generate(nextIndustry = industry, nextMode = mode) {
+  useEffect(() => {
+    if (!result?.pass || !result.source) {
+      setSandpackFiles(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const files: Record<string, string> = {
+        "/App.tsx": appSource(),
+        "/Page.tsx": result.source,
+        "/preview.css": result.previewCss
+      };
+      if (result.useComponents) {
+        const response = await fetch("/api/export-files", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ result, useComponents: true })
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error ?? "Preview files could not be prepared.");
+        for (const [path, content] of Object.entries(body.files as Record<string, string>)) {
+          if (path.startsWith("components/")) files[`/${path}`] = content;
+        }
+      }
+      if (!cancelled) setSandpackFiles(files);
+    })().catch(cause => {
+      if (!cancelled) setError(cause instanceof Error ? cause.message : "Preview files could not be prepared.");
+    });
+    return () => { cancelled = true; };
+  }, [result]);
+
+  async function fetchExportFiles(current: Generated) {
+    const response = await fetch("/api/export-files", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ result: current, useComponents: current.useComponents })
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error ?? "Export files could not be prepared.");
+    return body.files as Record<string, string>;
+  }
+
+  async function generate(nextIndustry = industry, nextMode = mode, nextUseComponents = useComponents) {
     const id = ++requestId.current;
     setBusy(true);
     setError("");
@@ -52,7 +115,7 @@ export function Editor() {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ prompt, industry: nextIndustry, mode: nextMode })
+        body: JSON.stringify({ prompt, industry: nextIndustry, mode: nextMode, useComponents: nextUseComponents })
       });
       const body = await response.json();
       if (id !== requestId.current) return;
@@ -68,44 +131,94 @@ export function Editor() {
     }
   }
 
+  async function toggleComponents(enabled: boolean) {
+    setUseComponents(enabled);
+    if (!result?.document) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/recompile", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          document: result.document,
+          industry: result.industry,
+          mode: result.mode,
+          useComponents: enabled
+        })
+      });
+      const body = await response.json();
+      if (!response.ok) {
+        setError(body.error ?? "Recompile failed");
+        return;
+      }
+      setResult(current => current ? { ...current, ...body, detected: current.detected } : body);
+    } catch {
+      setError("The editor could not recompile this page.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function chooseIndustry(value: Industry) {
     setIndustry(value);
-    if (result) void generate(value, mode);
+    if (result) void generate(value, mode, useComponents);
   }
 
   function chooseMode(value: Mode) {
     setMode(value);
-    if (result) void generate(industry, value);
+    if (result) void generate(industry, value, useComponents);
   }
 
   async function downloadZip() {
     if (!result?.source || !result.pass) return;
-    const zip = new JSZip();
-    const packageJson = {
-      name: "designosaurus-page",
-      private: true,
-      version: "0.1.0",
-      dependencies: { react: "^19.0.0", "react-dom": "^19.0.0" }
-    };
-    zip.file("Page.tsx", result.source);
-    zip.file("theme.css", result.themeCss);
-    zip.file("tailwind.css", result.tailwindCss);
-    zip.file("README.md", "# DESIGNOSAURUS Page\n\nImport theme.css or tailwind.css.\n");
-    zip.file("package.json", JSON.stringify(packageJson, null, 2) + "\n");
-    const blob = await zip.generateAsync({ type: "blob" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${result.industry}-${result.mode}-page.zip`;
-    link.click();
-    URL.revokeObjectURL(url);
+    setExportBusy(true);
+    setError("");
+    try {
+      const files = await fetchExportFiles(result);
+      const zip = new JSZip();
+      for (const [path, content] of Object.entries(files)) zip.file(path, content);
+      const blob = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${result.industry}-${result.mode}-page.zip`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "ZIP export failed.");
+    } finally {
+      setExportBusy(false);
+    }
   }
 
-  const files = result?.source && result.pass ? {
-    "/App.tsx": `import "./preview.css";\nimport { Page } from "./Page";\n\nexport default function App() {\n  return <Page />;\n}\n`,
-    "/Page.tsx": result.source,
-    "/preview.css": result.previewCss
-  } : null;
+  async function exportToGitHub() {
+    if (!result?.source || !result.pass) return;
+    setExportBusy(true);
+    setError("");
+    try {
+      const files = await fetchExportFiles(result);
+      const response = await fetch("/api/github-export", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          token: githubToken,
+          owner: githubOwner.trim(),
+          repo: githubRepo.trim(),
+          create: createRepo,
+          isPrivate: privateRepo,
+          files
+        })
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? "GitHub export failed");
+      window.open(body.url, "_blank", "noopener,noreferrer");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "GitHub export failed.");
+    } finally {
+      setExportBusy(false);
+    }
+  }
 
   return (
     <div className="shell">
@@ -120,24 +233,62 @@ export function Editor() {
         <form className="controls" onSubmit={event => { event.preventDefault(); void generate(); }}>
           <label>
             Prompt
-            <textarea value={prompt} onChange={event => setPrompt(event.target.value)} maxLength={500} />
+            <textarea value={prompt} onChange={event => setPrompt(event.target.value)} maxLength={500} disabled={busy} />
           </label>
           <label>
             Industry
-            <select value={industry} onChange={event => chooseIndustry(event.target.value as Industry)}>
+            <select value={industry} onChange={event => chooseIndustry(event.target.value as Industry)} disabled={busy}>
               {INDUSTRIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
           <div className="mode" role="group" aria-label="Appearance">
-            <button type="button" aria-pressed={mode === "light"} onClick={() => chooseMode("light")}>Light</button>
-            <button type="button" aria-pressed={mode === "dark"} onClick={() => chooseMode("dark")}>Dark</button>
+            <button type="button" aria-pressed={mode === "light"} onClick={() => chooseMode("light")} disabled={busy}>Light</button>
+            <button type="button" aria-pressed={mode === "dark"} onClick={() => chooseMode("dark")} disabled={busy}>Dark</button>
           </div>
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={useComponents}
+              onChange={event => void toggleComponents(event.target.checked)}
+              disabled={busy}
+            />
+            Use approved registry components (PageShell, SurfaceSection, PrimaryButton)
+          </label>
           <div className="actions">
             <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Generating…" : "Generate"}</button>
           </div>
-          <button className="export" type="button" onClick={() => void downloadZip()} disabled={!result?.pass || busy}>
-            Download ZIP
+          <button className="export" type="button" onClick={() => void downloadZip()} disabled={!result?.pass || busy || exportBusy}>
+            {exportBusy ? "Preparing export…" : "Download ZIP"}
           </button>
+          <section className="github-panel" aria-label="GitHub export">
+            <h2>GitHub export</h2>
+            <p className="note">Uses a personal access token with repo scope. The token is sent only for this export and is not stored.</p>
+            <label>
+              Personal access token
+              <input type="password" value={githubToken} onChange={event => setGithubToken(event.target.value)} autoComplete="off" />
+            </label>
+            <label>
+              Owner
+              <input value={githubOwner} onChange={event => setGithubOwner(event.target.value)} placeholder="your-github-username" />
+            </label>
+            <label>
+              Repository
+              <input value={githubRepo} onChange={event => setGithubRepo(event.target.value)} />
+            </label>
+            <label className="toggle">
+              <input type="checkbox" checked={createRepo} onChange={event => setCreateRepo(event.target.checked)} />
+              Create a new repository
+            </label>
+            {createRepo ? (
+              <label className="toggle">
+                <input type="checkbox" checked={privateRepo} onChange={event => setPrivateRepo(event.target.checked)} />
+                Private repository
+              </label>
+            ) : null}
+            <button className="export" type="button" onClick={() => void exportToGitHub()} disabled={!result?.pass || busy || exportBusy || !githubToken.trim() || !githubOwner.trim() || !githubRepo.trim()}>
+              Push to GitHub
+            </button>
+          </section>
           {error ? <p className="error">{error}</p> : null}
           {result ? (
             <>
@@ -157,12 +308,12 @@ export function Editor() {
           ) : <p className="note">Generate a page to preview the validated TSX.</p>}
         </form>
         <section className="stage" aria-label="Preview">
-          {files ? (
+          {sandpackFiles ? (
             <SandpackProvider
-              key={`${result?.industry}-${result?.mode}-${result?.source?.length}-${result?.durationMs}`}
+              key={`${result?.source}-${result?.useComponents}-${result?.durationMs}`}
               template="react-ts"
               theme={mode === "dark" ? "dark" : "light"}
-              files={files}
+              files={sandpackFiles}
               options={{ activeFile: "/Page.tsx", visibleFiles: ["/Page.tsx"], editorHeight: "100%", editorWidthPercentage: 46 }}
             >
               <SandpackLayout>

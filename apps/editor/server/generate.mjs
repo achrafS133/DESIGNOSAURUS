@@ -47,17 +47,12 @@ function themeFiles(industry, mode) {
   return themes.get(key);
 }
 
-export async function generatePage(input) {
-  const prompt = typeof input?.prompt === "string" ? input.prompt.trim() : "";
-  const industry = input?.industry;
-  const mode = input?.mode;
-  if (!prompt || prompt.length > 500) throw new Error("Enter a prompt of 1 to 500 characters.");
+function assertTheme(industry, mode) {
   if (!INDUSTRIES.has(industry) || !MODES.has(mode)) throw new Error("Choose a supported industry and appearance.");
+}
 
-  const started = performance.now();
-  const generated = generateFromPrompt(prompt);
-  const document = { ...generated.document, industry, mode };
-  const source = compileDocument(document);
+async function compileValidatedPage(document, industry, mode, useComponents) {
+  const source = compileDocument(document, { components: useComponents });
   const report = await validateUi({
     source,
     industry,
@@ -75,18 +70,56 @@ export async function generatePage(input) {
       message: stage.report?.message ?? null
     })),
     source: report.candidate?.source ?? null,
+    themeCss: theme.themeCss,
+    tailwindCss: theme.tailwindCss,
+    previewCss: previewCss(theme.themeCss)
+  };
+}
+
+export async function recompilePage(input) {
+  const document = input?.document;
+  const industry = input?.industry;
+  const mode = input?.mode;
+  const useComponents = input?.useComponents === true;
+  if (!document || typeof document !== "object") throw new Error("A UI document is required.");
+  assertTheme(industry, mode);
+  const started = performance.now();
+  const compiled = await compileValidatedPage({ ...document, industry, mode }, industry, mode, useComponents);
+  return {
+    ...compiled,
     title: document.title,
     pageType: document.pageType,
     industry,
     mode,
+    document,
+    useComponents,
+    durationMs: Math.round(performance.now() - started)
+  };
+}
+
+export async function generatePage(input) {
+  const prompt = typeof input?.prompt === "string" ? input.prompt.trim() : "";
+  const industry = input?.industry;
+  const mode = input?.mode;
+  const useComponents = input?.useComponents === true;
+  if (!prompt || prompt.length > 500) throw new Error("Enter a prompt of 1 to 500 characters.");
+  assertTheme(industry, mode);
+
+  const started = performance.now();
+  const generated = generateFromPrompt(prompt);
+  const document = { ...generated.document, industry, mode };
+  const compiled = await compileValidatedPage(document, industry, mode, useComponents);
+  return {
+    ...compiled,
+    title: document.title,
+    pageType: document.pageType,
     detected: {
       industry: generated.industry,
       mode: generated.mode,
       pageType: generated.pageType
     },
-    themeCss: theme.themeCss,
-    tailwindCss: theme.tailwindCss,
-    previewCss: previewCss(theme.themeCss),
+    document,
+    useComponents,
     providerId: generated.providerId,
     durationMs: Math.round(performance.now() - started)
   };

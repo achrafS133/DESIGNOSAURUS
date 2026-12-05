@@ -1,6 +1,8 @@
 import morph from "ts-morph";
+import { COMPONENT_DEFAULT_CLASS, COMPONENT_RENDER_TAGS } from "../generation/component-library.mjs";
 const { ts } = morph;
 const tags = new Set(["main","section","article","header","footer","nav","div","span","h1","h2","h3","h4","h5","h6","p","ul","ol","li","button","a","label","input","img","form","strong","em","br"]);
+const componentTags = COMPONENT_RENDER_TAGS;
 const voidTags = new Set(["input","img","br"]);
 const attrs = new Set(["className","id","role","title","alt","type","name","value","placeholder","htmlFor","href","src","disabled","required","checked","readOnly"]);
 const booleans=new Set(["disabled","required","checked","readOnly"]);
@@ -46,22 +48,39 @@ function renderNode(node,depth=0){
   const opening=ts.isJsxElement(node)?node.openingElement:node;
   if(!ts.isIdentifier(opening.tagName))reject("unsupported tag");
   const tag=opening.tagName.text;
-  if(!tags.has(tag))reject("unsupported tag "+tag);
-  const attributes=renderAttributes(opening.attributes);
-  if(voidTags.has(tag)){
+  const htmlTag=componentTags[tag] ?? tag;
+  if(!tags.has(htmlTag))reject("unsupported tag "+tag);
+  let attributes=renderAttributes(opening.attributes);
+  const defaultClass = componentTags[tag] ? COMPONENT_DEFAULT_CLASS[tag] : null;
+  if (defaultClass && !attributes.includes(' class="')) {
+    attributes += ' class="'+esc(defaultClass)+'"';
+  }
+  if(voidTags.has(htmlTag)){
     if(ts.isJsxElement(node)&&node.children.length)reject("void element has children");
-    return "<"+tag+attributes+">";
+    return "<"+htmlTag+attributes+">";
   }
   const children=ts.isJsxElement(node)?node.children.map(child=>renderNode(child,depth+1)).join(""):"";
-  return "<"+tag+attributes+">"+children+"</"+tag+">";
+  return "<"+htmlTag+attributes+">"+children+"</"+htmlTag+">";
+}
+
+function pageComponentStatement(file) {
+  for (const statement of file.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    const list = statement.declarationList;
+    if (!(list.flags & ts.NodeFlags.Const) || list.declarations.length !== 1) continue;
+    const declaration = list.declarations[0];
+    if (ts.isIdentifier(declaration.name) && declaration.name.text === "Page") return statement;
+  }
+  return null;
 }
 export function renderStatic(source,{title,lang="en"}={}){
   if(typeof source!=="string"||Buffer.byteLength(source,"utf8")>131072)reject("invalid source or source exceeds 128 KiB");
   if(typeof title!=="string"||!title.trim()||typeof lang!=="string"||!lang.trim())reject("title and language are required");
   const file=ts.createSourceFile("generated.tsx",source,ts.ScriptTarget.ES2022,true,ts.ScriptKind.TSX);
   if(file.parseDiagnostics.length)reject("invalid syntax");
-  if(file.statements.length!==1||!ts.isVariableStatement(file.statements[0]))reject("expected one component declaration");
-  const list=file.statements[0].declarationList;
+  const componentStatement = pageComponentStatement(file) ?? (file.statements.length === 1 ? file.statements[0] : null);
+  if (!componentStatement || !ts.isVariableStatement(componentStatement)) reject("expected a Page component declaration");
+  const list=componentStatement.declarationList;
   if(!(list.flags&ts.NodeFlags.Const)||list.declarations.length!==1)reject("expected one const component");
   const declaration=list.declarations[0],fn=declaration.initializer;
   if(!ts.isIdentifier(declaration.name)||!fn||!ts.isArrowFunction(fn)||fn.parameters.length||fn.modifiers?.length||ts.isBlock(fn.body))reject("expected a parameterless arrow returning JSX");

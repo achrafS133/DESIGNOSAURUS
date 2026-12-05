@@ -64,7 +64,7 @@ button, select, textarea { font: inherit; color: inherit; }
 
 label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 650; }
 
-textarea, select {
+textarea, select, input[type="password"], input:not([type]) {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -99,7 +99,30 @@ textarea { min-height: 120px; resize: vertical; }
 
 .actions button, .export { width: 100%; }
 
-.export:disabled, .actions button:disabled { cursor: wait; opacity: 0.6; }
+.export:disabled, .actions button:disabled { cursor: not-allowed; opacity: 0.62; }
+
+.toggle {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.toggle input { width: auto; margin-top: 2px; }
+
+.github-panel {
+  display: grid;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.github-panel h2 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 
 .note, .stages, .error { margin: 0; font-size: 13px; font-weight: 450; color: var(--muted); }
 

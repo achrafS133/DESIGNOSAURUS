@@ -147,6 +147,21 @@ test("ecommerce product grid prompts use a hero plus product list", async () => 
   assert.equal(report.pass, true, JSON.stringify(report.stages, null, 2));
 });
 
+test("registry components compile and pass the validation pipeline", async () => {
+  const generated = generateFromPrompt("login page for a bank");
+  const source = compileDocument(generated.document, { components: true });
+  assert.match(source, /PageShell/);
+  assert.match(source, /PrimaryButton/);
+  const report = await validateUi({
+    source,
+    industry: generated.industry,
+    mode: generated.mode,
+    title: generated.title,
+    repair: true
+  });
+  assert.equal(report.pass, true, JSON.stringify(report.stages, null, 2));
+});
+
 test("an injected provider is schema-checked and compiled", async () => {
   const generated = generateFromPrompt("this prompt is ignored", {
     provider: {

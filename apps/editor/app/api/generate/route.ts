@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type GenerateModule = {
-  generatePage: (input: { prompt?: string; industry?: string; mode?: string }) => Promise<unknown>;
+  generatePage: (input: { prompt?: string; industry?: string; mode?: string; useComponents?: boolean }) => Promise<unknown>;
 };
 
 async function loadGenerator(): Promise<GenerateModule> {
