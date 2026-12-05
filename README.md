@@ -674,7 +674,7 @@ DESIGNOSAURUS is currently in early development, with the token engine and stati
 | Phase 1 — Token Core | Implemented |
 | Phase 2 — Guardrail Engine | Implemented, verification ongoing |
 | Phase 3 — AI Generation | Started (schema, registry, offline compiler) |
-| Phase 4 — Editor & Sandbox | Started (Next.js editor, Sandpack preview, ZIP export) |
+| Phase 4 — Editor & Sandbox | Implemented |
 | Phase 5 — Accounts & Payments | Planned |
 | Phase 6 — Beta Launch | Planned |
 
