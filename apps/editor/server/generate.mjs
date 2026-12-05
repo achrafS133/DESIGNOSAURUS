@@ -150,6 +150,8 @@ export async function generatePage(input) {
     ...compiled,
     title: document.title,
     pageType: document.pageType,
+    industry,
+    mode,
     detected: {
       industry: generated.industry,
       mode: generated.mode,
