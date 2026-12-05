@@ -89,6 +89,8 @@ export function Editor() {
     };
     zip.file("Page.tsx", result.source);
     zip.file("theme.css", result.themeCss);
+    zip.file("tailwind.css", result.tailwindCss);
+    zip.file("README.md", "# DESIGNOSAURUS Page\n\nImport theme.css or tailwind.css.\n");
     zip.file("package.json", JSON.stringify(packageJson, null, 2) + "\n");
     const blob = await zip.generateAsync({ type: "blob" });
     const url = URL.createObjectURL(blob);
@@ -131,7 +133,7 @@ export function Editor() {
             <button type="button" aria-pressed={mode === "dark"} onClick={() => chooseMode("dark")}>Dark</button>
           </div>
           <div className="actions">
-            <button type="submit" disabled={busy || !prompt.trim()}>Generate</button>
+            <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Generating…" : "Generate"}</button>
           </div>
           <button className="export" type="button" onClick={() => void downloadZip()} disabled={!result?.pass || busy}>
             Download ZIP
@@ -159,7 +161,7 @@ export function Editor() {
             <SandpackProvider
               key={`${result?.industry}-${result?.mode}-${result?.source?.length}-${result?.durationMs}`}
               template="react-ts"
-              theme="light"
+              theme={mode === "dark" ? "dark" : "light"}
               files={files}
               options={{ activeFile: "/Page.tsx", visibleFiles: ["/Page.tsx"], editorHeight: "100%", editorWidthPercentage: 46 }}
             >
@@ -169,7 +171,7 @@ export function Editor() {
               </SandpackLayout>
             </SandpackProvider>
           ) : (
-            <div className="empty">The live preview appears after a page passes validation.</div>
+            <div className="empty">{busy ? "Generating…" : "The live preview appears after a page passes validation."}</div>
           )}
         </section>
       </main>
