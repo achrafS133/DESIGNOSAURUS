@@ -15,7 +15,8 @@
     "guard": "node src/guardrails/cli.mjs",
     "a11y": "node src/accessibility/cli.mjs",
     "validate": "node src/pipeline/cli.mjs",
-    "generate": "node src/generation/cli.mjs"
+    "generate": "node src/generation/cli.mjs",
+    "editor": "npm run dev --prefix apps/editor"
   },
   "dependencies": {
     "ajv": "^8.20.0",
