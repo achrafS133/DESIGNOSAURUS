@@ -2,7 +2,7 @@
 <div align="center">
   <img width="1500" height="276" alt="DESIGNOSAURUS" src="banner.png" />
 
-  <h3>A deterministic design engine for accessible, AI-generated interfaces.</h3>
+  <h3>A design engine that checks the interface before a beginner sees it</h3>
 
   <br/>
 
@@ -16,7 +16,8 @@
   <br/><br/>
 
   [![GitHub issues](https://img.shields.io/github/issues/achrafS133/DESIGNOSAURUS)](https://github.com/achrafS133/DESIGNOSAURUS/issues)
-  [![GitHub pull requests](https://img.shields.io/github/issues-pr/achrafS133/DESIGNOSAURUS)](https://github.com/achrafS133/DESIGNOSAURUS/pulls)
+  [![Open pull requests](https://img.shields.io/github/issues-pr/achrafS133/DESIGNOSAURUS?label=PRs%20open)](https://github.com/achrafS133/DESIGNOSAURUS/pulls?q=is%3Apr+is%3Aopen)
+  [![Closed pull requests](https://img.shields.io/github/issues-pr-closed/achrafS133/DESIGNOSAURUS?label=PRs%20closed)](https://github.com/achrafS133/DESIGNOSAURUS/pulls?q=is%3Apr+is%3Aclosed)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
   ![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)
   ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -31,24 +32,47 @@
 
 **DESIGNOSAURUS** is the Dynamic Design Engine, an accessibility-oriented design system built to bridge the gap between AI-generated interfaces and professional design standards.
 
-Instead of letting a language model make arbitrary decisions about colors, typography, spacing and accessibility, DESIGNOSAURUS separates structural generation from visual decisions.
+A person who is new to design or frontend development describes a screen. The engine transforms that request into a structured interface, applies industry-specific design tokens, validates design rules, checks contrast, and audits accessibility before presenting a validated candidate.
 
-The language model will generate the interface structure. A deterministic engine applies industry-specific design tokens, validates design rules, checks contrast and audits accessibility before returning a validated candidate.
+Instead of allowing a language model to make arbitrary decisions about colors, typography, spacing, and accessibility, DESIGNOSAURUS separates structural generation from visual decisions.
 
-The current implementation is CLI-first, establishing the engineering foundation before introducing AI generation, a visual editor and live previews.
+The current implementation uses an offline, rule-based generation provider. Model-backed generation remains a planned milestone.
+
+The project now includes a command-line engine, a Next.js visual editor, live Sandpack previews, code export, user accounts, saved projects, and subscription billing integration.
 
 | Metric | Current implementation |
 | --- | --- |
-| Token hierarchy | 3 tiers |
+| Architectural layers | 4 |
+| Design token tiers | 3 |
 | Industry contexts | 4 |
 | Theme configurations | 8 |
 | Appearance modes | Light and Dark |
 | Contrast algorithms | WCAG and APCA |
 | Accessibility rules | 16 selected structural checks |
 | Validation pipeline | 5 stages |
-| Target generation time | Under 4 seconds — not yet benchmarked |
+| UI region types | Hero, Card, Form, List |
+| Generation provider | Deterministic offline provider |
+| Performance target | Under 4 seconds — not yet benchmarked |
 
 The full technical specification is available in [docs](docs/README.md).
+
+## Pull Request History
+
+As of December 9, 2026:
+
+| Total PRs | Merged | Open | Closed without merging |
+| :---: | :---: | :---: | :---: |
+| 3 | 3 | 0 | 0 |
+
+| Pull Request | Contribution | Status |
+| --- | --- | --- |
+| [#1 — Validation Pipeline](https://github.com/achrafS133/DESIGNOSAURUS/pull/1) | Unified design and accessibility validation pipeline | Merged |
+| [#2 — Structured UI Compiler](https://github.com/achrafS133/DESIGNOSAURUS/pull/2) | Offline generation, intent classification, JSON Schema, and TSX compilation | Merged |
+| [#3 — Editor and Sandbox](https://github.com/achrafS133/DESIGNOSAURUS/pull/3) | Next.js editor, Sandpack live preview, and adaptive themes | Merged |
+
+The repository badges automatically track open and closed pull requests.
+
+[View all pull requests](https://github.com/achrafS133/DESIGNOSAURUS/pulls?q=is%3Apr).
 
 ## Features
 
@@ -56,13 +80,15 @@ The full technical specification is available in [docs](docs/README.md).
 
 A deterministic token system based on a subset of the Design Tokens Community Group specification.
 
-- Primitive, semantic and adaptive token layers.
+- Primitive, semantic, and industry-adaptive token layers.
 - OKLCH color definitions.
 - Semantic token resolution.
 - Industry-specific overrides.
 - Circular reference detection.
 - Token type validation.
 - Missing reference detection.
+- CSS custom properties.
+- Tailwind CSS v4 theme compilation.
 
 ### Adaptive Industry Themes
 
@@ -77,21 +103,7 @@ Four industry-specific design contexts, each supporting light and dark modes.
 
 The 5.5:1 DevTools threshold is a custom DESIGNOSAURUS policy.
 
-### Style Dictionary Compiler
-
-Transforms resolved semantic tokens into reusable design assets.
-
-- CSS custom properties.
-- Tailwind CSS v4 theme definitions.
-- TypeScript compiler modules.
-- Industry-specific output.
-- Light and dark theme compilation.
-- Stable semantic variable names.
-- Deterministic output.
-
 ### Contrast Engine
-
-Mathematical validation of declared foreground and background color pairs.
 
 - WCAG relative luminance calculation.
 - WCAG contrast ratio validation.
@@ -99,7 +111,7 @@ Mathematical validation of declared foreground and background color pairs.
 - OKLCH-to-sRGB conversion.
 - Color gamut mapping.
 - Industry-specific contrast thresholds.
-- Bounded automatic foreground repair.
+- Automatic repair of supported contrast violations.
 - Structured validation reports.
 
 | Industry | WCAG ratio | APCA absolute Lc target |
@@ -113,7 +125,7 @@ APCA thresholds are provisional project policies, not official WCAG compliance l
 
 ### AST Guardrails
 
-Static analysis of generated React and TSX source code using `ts-morph`.
+Static analysis of React and TSX source code using `ts-morph`.
 
 The engine detects:
 
@@ -130,7 +142,7 @@ Supported violations can be automatically repaired using approved semantic token
 
 ### Accessibility Engine
 
-Structural DOM accessibility auditing powered by `axe-core` and `jsdom`.
+Structural accessibility auditing powered by `axe-core` and `jsdom`.
 
 - Button accessible names.
 - Form labels.
@@ -147,56 +159,119 @@ Structural DOM accessibility auditing powered by `axe-core` and `jsdom`.
 
 All core validation engines are connected through a fail-closed static preflight pipeline.
 
-- Context resolution.
-- AST validation and optional repair.
-- Contrast validation and optional repair.
-- Restricted static TSX-to-HTML rendering.
-- DOM accessibility auditing.
-- Candidate rejection when validation fails.
+1. Context resolution.
+2. AST validation and optional repair.
+3. Contrast validation and optional repair.
+4. Restricted static TSX-to-HTML rendering.
+5. DOM accessibility auditing.
+
+Candidates are rejected when required validation stages fail.
+
+### Structured UI Generation
+
+The offline generation engine transforms a natural language prompt into a validated UI document and TSX source code.
+
+- Automatic industry classification.
+- Rule-based prompt and intent analysis.
+- Industry-specific generation templates.
+- JSON Schema validation using Ajv.
+- Approved component registry.
+- Deterministic UI-to-TSX compilation.
+- Integration with the unified validation pipeline.
+- Replaceable generation provider.
+- No LLM API key required.
+
+The supported UI region types are `hero`, `card`, `form`, and `list`.
+
+The generation contract is available in [schemas/ui-document.schema.json](schemas/ui-document.schema.json).
+
+### Visual Editor
+
+The Next.js editor provides an interactive environment for generating and previewing validated interfaces.
+
+- Natural language prompt interface.
+- Sandpack live React preview.
+- Runtime industry switching.
+- Light and dark mode switching.
+- Validation dashboard.
+- Source code editor.
+- Approved React components.
+- ZIP project export.
+- GitHub repository export using a personal access token.
+
+#### Light Mode
+
+![DESIGNOSAURUS editor in light mode](docs/screenshots/editor-light.png)
+
+#### Dark Mode
+
+![DESIGNOSAURUS editor in dark mode](docs/screenshots/editor-dark.png)
+
+### Accounts and Subscriptions
+
+- Supabase email and password authentication.
+- User dashboard.
+- Project persistence.
+- Saved project restoration.
+- Stripe Checkout.
+- Stripe webhook integration.
+- Customer billing portal.
+- Server-side generation quotas.
+
+| Feature | Free | Pro |
+| --- | :---: | :---: |
+| Daily generations | 10 | Unlimited |
+| Industry themes | 4 | 4 |
+| Light and dark modes | Yes | Yes |
+| Validation pipeline | Yes | Yes |
+| Project persistence | Yes | Yes |
+| Code export | Yes | Yes |
+
+Free generation quotas reset daily in UTC. Unlimited Pro generations require an active or trialing subscription.
+
+Account and billing integrations are implemented in code and require external service configuration and end-to-end verification.
 
 ## Who This Is For
 
-- Beginners and vibe coders who want better design defaults.
-- Developers who want AI-generated interfaces to follow a consistent design system.
+- Beginners and vibe coders who want interfaces that already follow consistent design and accessibility rules.
+- Developers who do not want a model to invent colors, typography, spacing, or design conventions.
 - Designers who want to enforce visual rules programmatically.
 - AI engineers building controlled UI generation systems.
-- Teams experimenting with deterministic accessibility and design validation.
+- Product teams and investors evaluating deterministic design validation as a foundation for AI-generated interfaces.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A["User Prompt — Planned"] -.-> B["AI Context Classifier — Planned"]
-    B -.-> C["Structured UI Generation — Planned"]
-    C -.-> D["Context Router"]
+    A["User Prompt"] --> B["Offline Intent Classifier"]
+    B --> C["Structured UI Document"]
+    C --> D["JSON Schema Validation"]
+    D --> E["TSX Compiler"]
 
-    I["TSX + Industry + Mode"] --> D
+    E --> F["Context and Token Resolution"]
+    F --> G["AST Guardrails"]
+    G --> H["Contrast Engine"]
+    H --> I["Static JSX Renderer"]
+    I --> J["Accessibility Engine"]
 
-    D --> E["Design Token Resolver"]
-    E --> F["AST Guardrails"]
-    F --> G["Contrast Engine"]
-    G --> H["Static JSX Renderer"]
-    H --> J["Accessibility Engine"]
-    J --> K{"Validation Gate"}
+    J --> K{"Validation Passed?"}
 
-    K -->|Pass| L["Validated Static Candidate"]
-    K -->|Fail| M["Reject / Report Violations"]
+    K -->|Yes| L["Validated Static Candidate"]
+    K -->|No| M["Reject and Report Violations"]
 
-    L -.-> N["Live Preview — Planned"]
-    N -.-> O["Code Export — Planned"]
+    L --> N["Sandpack Live Preview"]
+    L --> O["ZIP / GitHub Export"]
+    L --> P["Save Project"]
 
-    E --> P["Style Dictionary"]
-    P --> Q["CSS Variables"]
-    P --> R["Tailwind Themes"]
+    F --> Q["Style Dictionary"]
+    Q --> R["CSS Variables"]
+    Q --> S["Tailwind CSS Themes"]
 
-    F -. Failure .-> M
-    G -. Failure .-> M
-    H -. Failure .-> M
+    T["Model-Backed Provider — Planned"] -.-> C
 
     style L fill:#166534,color:#ffffff
     style M fill:#991b1b,color:#ffffff
-    style N stroke-dasharray:5 5
-    style O stroke-dasharray:5 5
+    style T stroke-dasharray:5 5
 ```
 
 ### Token Architecture
@@ -209,34 +284,30 @@ flowchart LR
     D --> E["Resolved Theme"]
     E --> F["Style Dictionary"]
     F --> G["CSS Variables"]
-    F --> H["Tailwind CSS"]
+    F --> H["Tailwind CSS v4"]
 ```
 
 The three token tiers separate raw visual values from their intended purpose and industry-specific appearance.
 
-For the complete architecture, see [Architecture](docs/architecture.md).
+Passing static checks does not guarantee complete WCAG compliance or browser-level accessibility.
+
+For the full technical architecture, see [Architecture](docs/architecture.md).
 
 ## Quick Start
 
 ### Prerequisites
 
 - Node.js 22 or newer.
-- npm or pnpm.
+- npm.
 - Git.
 
 ### Installation
 
-The latest integrated development implementation is available on the `feat/validation-pipeline` branch of the contributor repository.
+Clone the main repository:
 
 ```bash
-git clone --branch feat/validation-pipeline https://github.com/adamfutur/DESIGNOSAURUS.git
-```
-
-```bash
+git clone https://github.com/achrafS133/DESIGNOSAURUS.git
 cd DESIGNOSAURUS
-```
-
-```bash
 npm install --include=dev
 ```
 
@@ -259,6 +330,56 @@ npm run build:tokens
 ```
 
 The compiler generates CSS and Tailwind theme definitions for all eight industry and appearance combinations.
+
+### Generate an Interface
+
+```bash
+npm run generate -- "login page for a bank"
+```
+
+```bash
+npm run generate -- "dark mode dashboard for developers"
+```
+
+```bash
+npm run generate -- "hospital landing page"
+```
+
+The command reports the detected intent, generated UI document, TSX source code, and validation results.
+
+A passing generation writes `generated-page.tsx`.
+
+### Start the Web Editor
+
+Install the editor dependencies:
+
+```bash
+npm install --prefix apps/editor
+```
+
+Create the environment configuration:
+
+```bash
+cp apps/editor/.env.example apps/editor/.env.local
+```
+
+Configure Supabase and apply the SQL migrations located in:
+
+```text
+apps/editor/supabase/migrations/
+```
+
+Configure Stripe if subscription billing is required.
+
+Start the editor:
+
+```bash
+npm run editor
+```
+
+Open [http://localhost:3000](http://localhost:3000) and sign in.
+
+For the complete environment configuration, see the [Editor Setup Guide](apps/editor/README.md).
 
 ## Usage
 
@@ -314,15 +435,13 @@ npm run contrast -- all all --repair
 npm run guard -- examples/guardrail-button.tsx
 ```
 
-The example intentionally contains design violations.
-
 Automatically repair supported violations:
 
 ```bash
 npm run guard -- examples/guardrail-button.tsx --repair
 ```
 
-#### Before Repair
+Before repair:
 
 ```tsx
 <button className="bg-[#ff00ff] text-white rounded-[23px] p-4">
@@ -330,7 +449,7 @@ npm run guard -- examples/guardrail-button.tsx --repair
 </button>
 ```
 
-#### After Repair
+After repair:
 
 ```tsx
 <button className="bg-action-primary text-text-on-accent rounded-card p-content">
@@ -342,19 +461,13 @@ Repair commands return candidate source code without overwriting the original fi
 
 ### Accessibility Audit
 
-Audit an intentionally inaccessible interface:
-
 ```bash
 npm run a11y -- examples/accessibility-invalid.html
 ```
 
-Audit the corrected interface:
-
 ```bash
 npm run a11y -- examples/accessibility-valid.html
 ```
-
-The accessibility engine produces reports containing rule identifiers, affected elements, severity, remediation suggestions and review requirements.
 
 ### Full Validation Pipeline
 
@@ -362,40 +475,7 @@ The accessibility engine produces reports containing rule identifiers, affected 
 npm run validate -- examples/pipeline-page.tsx fintech light "Account settings" --repair
 ```
 
-Expected successful report structure:
-
-```json
-{
-  "pass": true,
-  "status": "static-preflight-passed",
-  "scope": "static-preflight",
-  "browserVerified": false,
-  "stages": [
-    {
-      "name": "context",
-      "status": "passed"
-    },
-    {
-      "name": "ast",
-      "status": "passed"
-    },
-    {
-      "name": "contrast",
-      "status": "passed"
-    },
-    {
-      "name": "static-render",
-      "status": "passed"
-    },
-    {
-      "name": "accessibility",
-      "status": "passed"
-    }
-  ]
-}
-```
-
-Successful reports also contain candidate TSX, generated static HTML, resolved tokens and detailed validation results.
+Successful reports include candidate TSX, generated static HTML, resolved tokens, and detailed validation results.
 
 Failed or incomplete stages block candidate output.
 
@@ -408,55 +488,40 @@ Failed or incomplete stages block candidate output.
 | `npm run theme -- fintech dark` | Resolve semantic tokens |
 | `npm run build:tokens` | Compile all eight themes |
 | `npm run build:tokens -- fintech dark` | Compile a specific theme |
-| `npm run contrast` | Audit all theme contrast pairs |
+| `npm run contrast` | Audit theme contrast pairs |
 | `npm run contrast -- all all --repair` | Repair supported contrast violations |
 | `npm run guard -- <file.tsx>` | Validate TSX design rules |
 | `npm run guard -- <file.tsx> --repair` | Repair supported design violations |
-| `npm run a11y -- <file.html>` | Run a structural accessibility audit |
-| `npm run validate -- <file.tsx> <industry> <mode> "<title>" --repair` | Run the unified validation pipeline |
-| `npm run generate -- "<prompt>"` | Build a validated page from a prompt and write it when the pipeline passes |
-| `npm run editor` | Start the Next.js editor and Sandpack preview |
-
-## Using Compiled Themes
-
-Import a generated theme into a Tailwind CSS v4 application.
-
-```css
-@import "tailwindcss";
-@import "./dist/fintech/light/tailwind.css";
-```
-
-Adjust the relative path for your application.
-
-Use semantic classes instead of hardcoded design values.
-
-```tsx
-export function DashboardCard() {
-  return (
-    <article className="bg-surface-card text-text-primary rounded-card p-content font-body">
-      <h2>Account Balance</h2>
-
-      <p>$12,480.00</p>
-
-      <button
-        type="button"
-        className="bg-action-primary text-text-on-accent rounded-card p-content"
-      >
-        Transfer Funds
-      </button>
-    </article>
-  );
-}
-```
-
-The appearance is controlled by the selected industry theme rather than arbitrary values inside the component.
+| `npm run a11y -- <file.html>` | Run structural accessibility audit |
+| `npm run validate -- <file.tsx> <industry> <mode> "<title>" --repair` | Run the validation pipeline |
+| `npm run generate -- "<prompt>"` | Generate and validate an interface offline |
+| `npm run editor` | Start the Next.js visual editor |
 
 ## Project Structure
 
 ```text
 DESIGNOSAURUS/
+├── apps/
+│   └── editor/
+│       ├── app/
+│       │   ├── api/
+│       │   ├── auth/
+│       │   ├── components/
+│       │   ├── dashboard/
+│       │   ├── login/
+│       │   └── signup/
+│       ├── lib/
+│       │   ├── billing/
+│       │   └── supabase/
+│       ├── server/
+│       ├── supabase/
+│       │   └── migrations/
+│       ├── .env.example
+│       ├── package.json
+│       └── README.md
 ├── authors/
 ├── docs/
+│   ├── screenshots/
 │   ├── architecture.md
 │   ├── design-tokens.md
 │   ├── development.md
@@ -465,87 +530,25 @@ DESIGNOSAURUS/
 │   ├── references.md
 │   ├── roadmap.md
 │   └── tech-stack.md
-│
 ├── tokens/
 │   ├── primitive.json
 │   ├── semantic.json
 │   ├── contexts/
-│   │   ├── fintech.json
-│   │   ├── healthtech.json
-│   │   ├── devtools.json
-│   │   └── ecommerce.json
 │   └── modes/
-│       ├── fintech/
-│       ├── healthtech/
-│       ├── devtools/
-│       └── ecommerce/
-│
 ├── src/
 │   ├── tokens/
-│   │   ├── resolve.mjs
-│   │   ├── resolve.d.mts
-│   │   ├── load.mjs
-│   │   ├── load.d.mts
-│   │   └── cli.mjs
-│   │
 │   ├── compiler/
-│   │   ├── types.ts
-│   │   ├── transforms.ts
-│   │   ├── formats.ts
-│   │   └── build.ts
-│   │
 │   ├── contrast/
-│   │   ├── color.mjs
-│   │   ├── engine.mjs
-│   │   └── cli.mjs
-│   │
 │   ├── guardrails/
-│   │   ├── policy.mjs
-│   │   ├── ast.mjs
-│   │   └── cli.mjs
-│   │
 │   ├── accessibility/
-│   │   ├── policy.mjs
-│   │   ├── audit.mjs
-│   │   └── cli.mjs
-│   │
 │   ├── generation/
-│   │   ├── classifier.mjs
-│   │   ├── schema.mjs
-│   │   ├── provider.mjs
-│   │   ├── registry.mjs
-│   │   ├── compile.mjs
-│   │   ├── generator.mjs
-│   │   └── cli.mjs
-│   │
 │   └── pipeline/
-│       ├── orchestrator.mjs
-│       ├── render.mjs
-│       ├── index.mjs
-│       └── cli.mjs
-│
 ├── schemas/
 │   └── ui-document.schema.json
-│
 ├── scripts/
 │   └── build-tokens.ts
-│
 ├── examples/
-│   ├── guardrail-button.tsx
-│   ├── accessibility-invalid.html
-│   ├── accessibility-valid.html
-│   └── pipeline-page.tsx
-│
 ├── test/
-│   ├── tokens.test.mjs
-│   ├── themes.test.mjs
-│   ├── compiler.test.ts
-│   ├── contrast.test.mjs
-│   ├── guardrails.test.mjs
-│   ├── accessibility.test.mjs
-│   ├── pipeline.test.mjs
-│   └── generation.test.mjs
-│
 ├── banner.png
 ├── logo_project.png
 ├── designosaurus-terminal.png
@@ -562,30 +565,39 @@ DESIGNOSAURUS/
 | Technology | Purpose |
 | --- | --- |
 | Node.js | Runtime |
-| TypeScript | Type-safe compiler development |
+| TypeScript | Type-safe development |
 | DTCG | Design token format |
 | Style Dictionary | Token compilation |
-| Tailwind CSS v4 | Semantic styling output |
+| Tailwind CSS v4 | Semantic styling |
 | OKLCH | Perceptual color space |
 | APCA-W3 | Perceptual contrast calculation |
 | ts-morph | Static TSX analysis |
 | axe-core | Accessibility auditing |
 | jsdom | Static DOM environment |
+| JSON Schema | Structured UI generation contract |
+| Ajv | Schema validation |
 | Node.js Test Runner | Automated testing |
+
+### Web Application
+
+| Technology | Purpose |
+| --- | --- |
+| Next.js 15 | Web application |
+| React 19 | Component rendering |
+| Sandpack | Live preview and code editing |
+| JSZip | Downloadable project bundles |
+| GitHub | Repository export |
+| Supabase | Authentication and project persistence |
+| Stripe | Subscription billing and customer portal |
 
 ### Planned Technologies
 
 | Technology | Purpose |
 | --- | --- |
-| Vercel AI SDK | Structured AI generation |
-| JSON Schema | UI generation contracts |
-| Next.js | Web application |
-| React | Component rendering |
-| shadcn/ui | Component library |
+| Vercel AI SDK | Model-backed structured UI generation |
+| shadcn/ui | Expanded component library |
 | Radix UI | Accessible UI primitives |
-| WebContainers / Sandpack | Live preview environment |
-| Supabase | Authentication and persistence |
-| Stripe | Subscriptions and payments |
+| WebContainers | Potential additional preview environment |
 
 ## Roadmap
 
@@ -613,46 +625,52 @@ DESIGNOSAURUS/
 - [x] Implement semantic class repair.
 - [x] Integrate axe-core.
 - [x] Implement accessibility reports.
-- [x] Implement a restricted static renderer.
+- [x] Implement restricted static rendering.
 - [x] Build the unified validation pipeline.
-- [x] Fix cross-realm accessibility report normalization.
+- [x] Integrate validated themes into the preview.
 - [ ] Verify the complete integration suite.
-- [ ] Integrate validated tokens into the preview compiler.
 - [ ] Implement browser-level accessibility checks.
 
-### Phase 3 — AI & Context Classifier
+### Phase 3 — AI and Context Classifier
 
-- [ ] Natural language prompt analysis.
-- [x] Automatic industry classification.
-- [x] Intent classification.
-- [x] UI component JSON Schema.
-- [x] Approved component registry.
-- [ ] Vercel AI SDK integration.
-- [x] Structured UI generation.
-- [x] Connect AI generation to the validation pipeline.
+- [x] Implement rule-based prompt analysis.
+- [x] Implement automatic industry classification.
+- [x] Implement intent classification.
+- [x] Define the UI document JSON Schema.
+- [x] Build the approved component registry.
+- [x] Implement the offline generation provider.
+- [x] Implement structured UI generation.
+- [x] Connect offline generation to the validation pipeline.
+- [ ] Integrate a model-backed generation provider.
+- [ ] Integrate the Vercel AI SDK.
 - [ ] Measure generation performance.
 
-### Phase 4 — Editor & Sandbox
+### Phase 4 — Editor and Sandbox
 
-- [x] Initialize Next.js application.
-- [x] Implement prompt interface.
-- [x] Implement live UI preview.
+- [x] Initialize the Next.js application.
+- [x] Implement the prompt interface.
+- [x] Implement Sandpack live preview.
 - [x] Integrate approved React components.
 - [x] Implement runtime industry switching.
 - [x] Implement light and dark mode switching.
-- [x] Implement validation dashboard.
-- [x] Implement source code editor.
+- [x] Implement the validation dashboard.
+- [x] Implement the source code editor.
 - [x] Implement ZIP export.
 - [x] Implement GitHub export.
+- [ ] Complete browser-level verification.
 
-### Phase 5 — Accounts & Subscriptions
+### Phase 5 — Accounts and Subscriptions
 
-- [x] Supabase authentication.
-- [x] User dashboard.
-- [x] Project persistence.
-- [x] Stripe integration.
-- [x] Free and Pro plans.
-- [x] Usage limits.
+- [x] Integrate Supabase authentication.
+- [x] Implement the user dashboard.
+- [x] Implement project persistence.
+- [x] Implement saved project restoration.
+- [x] Integrate Stripe Checkout.
+- [x] Implement Stripe webhooks.
+- [x] Implement the customer billing portal.
+- [x] Implement Free and Pro plans.
+- [x] Implement generation quotas.
+- [ ] Complete end-to-end authentication and billing verification.
 
 ### Phase 6 — Beta Launch
 
@@ -661,24 +679,24 @@ DESIGNOSAURUS/
 - [ ] Performance optimization.
 - [ ] Accessibility improvements.
 - [ ] Production deployment.
-- [ ] First paying subscribers.
+- [ ] First 10 paying subscribers.
 
 For the complete development plan, see [Roadmap](docs/roadmap.md).
 
 ## Current Status
 
-DESIGNOSAURUS is currently in early development, with the token engine and static guardrail pipeline implemented on the development branches.
+DESIGNOSAURUS is currently in active development at version `0.1.0`.
+
+The token engine, validation pipeline, offline generation engine, visual editor, and account and billing integrations are available on the main branch.
 
 | Phase | Status |
 | --- | --- |
 | Phase 1 — Token Core | Implemented |
 | Phase 2 — Guardrail Engine | Implemented, verification ongoing |
-| Phase 3 — AI Generation | Started (schema, registry, offline compiler) |
-| Phase 4 — Editor & Sandbox | Implemented |
-| Phase 5 — Accounts & Payments | Started (auth, projects, Stripe) |
+| Phase 3 — AI Generation | Offline generation implemented; model integration pending |
+| Phase 4 — Editor and Sandbox | Implemented |
+| Phase 5 — Accounts and Payments | Implemented in code; end-to-end verification pending |
 | Phase 6 — Beta Launch | Planned |
-
-The current implementation operates through the command line. Model-backed generation, a production React renderer and a live visual editor are not yet available.
 
 ### Current Limitations
 
@@ -687,10 +705,12 @@ The current implementation operates through the command line. Model-backed gener
 - APCA targets are not yet font-size or font-weight aware.
 - Static TSX validation is intentionally restrictive.
 - The static renderer does not execute arbitrary React components.
-- Browser layout, keyboard interaction and focus behavior require additional validation.
+- Browser layout, keyboard interaction, and focus behavior require additional validation.
 - The validation engine is not a security sandbox.
 - Passing automated checks does not guarantee full WCAG compliance.
-- Generation latency has not yet been benchmarked.
+- The current generation provider is rule-based rather than model-backed.
+- Generation latency has not yet been benchmarked against the performance target.
+- Production deployment and end-to-end billing verification remain outstanding.
 
 ## Documentation
 
@@ -700,14 +720,15 @@ The current implementation operates through the command line. Model-backed gener
 | [Architecture](docs/architecture.md) | Engine architecture and validation gates |
 | [Design Tokens](docs/design-tokens.md) | Token hierarchy and adaptive themes |
 | [Guardrails](docs/guardrails.md) | Design and accessibility validation |
-| [Development](docs/development.md) | Setup, commands and implementation details |
-| [Tech Stack](docs/tech-stack.md) | Engineering choices |
+| [Development](docs/development.md) | Setup, commands, and development workflow |
+| [Tech Stack](docs/tech-stack.md) | Engineering choices and performance budget |
 | [Roadmap](docs/roadmap.md) | Development phases |
 | [References](docs/references.md) | Specifications and external resources |
+| [Editor Setup](apps/editor/README.md) | Authentication, billing, and environment configuration |
 
 ## Contributing
 
-Contributions are welcome from developers, designers, AI engineers and beginners.
+Contributions are welcome from developers, designers, AI engineers, and beginners.
 
 You can contribute by:
 
@@ -716,6 +737,8 @@ You can contribute by:
 - Expanding guardrail test coverage.
 - Improving accessibility validation.
 - Optimizing the validation pipeline.
+- Expanding the approved component registry.
+- Improving the visual editor.
 - Reporting bugs.
 - Improving documentation.
 - Implementing planned roadmap features.
@@ -724,18 +747,16 @@ You can contribute by:
 
 1. Fork the repository.
 2. Clone your fork.
-3. Select the appropriate development base.
+3. Start from the latest `main` branch.
 4. Create a feature branch.
 5. Install dependencies.
 6. Implement your changes.
-7. Run tests, type checking and theme compilation.
+7. Run tests, type checking, and theme compilation.
 8. Submit a pull request.
 
 ```bash
 git switch -c feat/your-feature
-```
 
-```bash
 npm install --include=dev
 npm test
 npm run typecheck
@@ -754,10 +775,16 @@ First contributions are welcome.
 
 Licensed under the [MIT License](LICENSE).
 
+## Brand
+
+The project mark is a stegosaurus. The plates on its back carry design and code icons: interface, brush, components, color, layout grids, and source code.
+
+Use [`logo_project.png`](logo_project.png) when you need the project logo.
+
 ---
 
 <p align="center">
-  <img width="100%" alt="DESIGNOSAURUS terminal card: the stegosaurus drawn in characters, with the product readout beside it" src="designosaurus-terminal.png" />
+  <img width="100%" alt="DESIGNOSAURUS terminal card" src="designosaurus-terminal.png" />
 </p>
 
 ## Authors
@@ -766,30 +793,30 @@ Licensed under the [MIT License](LICENSE).
   <tr>
     <td align="center">
       <a href="https://www.linkedin.com/in/achraf-errahouti/">
-        <img src="authors/achraf-errahouti.png" width="180" alt="QR code for Achraf Errahouti's LinkedIn" />
+        <img src="authors/achraf-errahouti.png" width="180" alt="Achraf Errahouti LinkedIn QR code" />
       </a>
-      <br />
+      <br/>
       <a href="https://www.linkedin.com/in/achraf-errahouti/">
         <strong>Achraf Errahouti</strong>
       </a>
-      <br />
+      <br/>
       Data and AI Engineer
-      <br /><br />
+      <br/><br/>
       <a href="https://github.com/achrafS133">
         <img src="https://img.shields.io/badge/GitHub-achrafS133-181717?logo=github" alt="Achraf's GitHub" />
       </a>
     </td>
     <td align="center">
       <a href="https://www.linkedin.com/in/adam-imloul/">
-        <img src="authors/adam-imloul.png" width="180" alt="QR code for Adam Imloul's LinkedIn" />
+        <img src="authors/adam-imloul.png" width="180" alt="Adam Imloul LinkedIn QR code" />
       </a>
-      <br />
+      <br/>
       <a href="https://www.linkedin.com/in/adam-imloul/">
         <strong>Adam Imloul</strong>
       </a>
-      <br />
+      <br/>
       Data Scientist &amp; AI Engineer
-      <br /><br />
+      <br/><br/>
       <a href="https://github.com/adamfutur">
         <img src="https://img.shields.io/badge/GitHub-adamfutur-181717?logo=github" alt="Adam's GitHub" />
       </a>
@@ -812,38 +839,3 @@ Licensed under the [MIT License](LICENSE).
   If you find this project interesting, consider giving it a ⭐.
 
 </div>
-
-## Generation (Phase 3)
-
-A prompt becomes a validated UI document, then TSX, then the same static validation pipeline. No model is called. The offline provider fills the document from the classified intent. Another provider with the same `fill(prompt)` shape can be injected later.
-
-The contract is [schemas/ui-document.schema.json](schemas/ui-document.schema.json). Regions are `hero`, `card`, `form`, and `list`, and the compiler renders them only through the approved native-element registry.
-
-```sh
-npm run generate -- "login page for a bank"
-npm run generate -- "dark mode dashboard for developers"
-```
-
-The command prints the intent, the document, the TSX, and the validation report. A passing run writes `generated-page.tsx`. `durationMs` is the local compile time, not the model budget.
-
-## Editor (Phase 4)
-
-The editor in [apps/editor](apps/editor) is a Next.js page. It calls the same offline compiler and validation pipeline, then previews the validated TSX in Sandpack with the compiled theme.
-
-```sh
-npm run editor
-```
-
-Open http://localhost:3000. Generate a validated page, preview it in Sandpack, optionally switch to approved registry components, then download a ZIP or push the export to GitHub with a personal access token. No API key is required.
-
-FinTech light, after a passing validation run:
-
-![DESIGNOSAURUS editor showing a validated FinTech login page in light mode](docs/screenshots/editor-light.png)
-
-The same page after switching to dark. The TSX stays in place and the compiled theme changes:
-
-![DESIGNOSAURUS editor preview after switching the FinTech theme to dark](docs/screenshots/editor-dark.png)
-
-## Accounts (Phase 5)
-
-Sign-in uses Supabase email and password. Saved projects stay on the signed-in account. The Free plan allows 10 generations per UTC day. Pro is unlimited. The editor shows the remaining uses and checks the limit before generation. Checkout and the Stripe webhook update the plan in Supabase. Env vars and the billing SQL are documented in [apps/editor/README.md](apps/editor/README.md).
